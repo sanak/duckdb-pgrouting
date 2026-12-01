@@ -35,7 +35,7 @@ Platforms: `linux_amd64`, `linux_arm64`, `osx_amd64`, `osx_arm64`, `windows_amd6
 `windows_amd64_mingw`, and DuckDB-Wasm (`wasm_eh`, `wasm_threads`; see below).
 
 Releases are built from `main`, which targets the current DuckDB v2.0 release; the latest
-Release, `v0.5.0`, is built for DuckDB v2.0.0. `v0.4.1` is the last Release for DuckDB v1.5.6,
+Release, `v0.5.1`, is built for DuckDB v2.0.1. `v0.4.1` is the last Release for DuckDB v1.5.6,
 whose final state is kept on the `v1.5-variegata` branch.
 
 ## Example
