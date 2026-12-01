@@ -37,7 +37,7 @@ jobs:
     name: Build extension binaries
     uses: duckdb/extension-ci-tools/.github/workflows/_extension_distribution.yml@78bd1e4abbd543822166d5b07644751ba1fc6e8d # v2.0-cyanoptera 2026-10-20 pin
     with:
-      duckdb_version: v2.0.0
+      duckdb_version: v2.0.1
       ci_tools_version: 78bd1e4abbd543822166d5b07644751ba1fc6e8d # v2.0-cyanoptera 2026-10-20 pin
       extension_name: pgrouting
       opt_in_archs: osx_amd64
