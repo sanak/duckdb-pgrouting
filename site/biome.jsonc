@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "files": { "includes": ["**", "!dist", "!public"] },
+  "files": { "includes": ["**", "!dist", "!public/data", "!public/wasm"] },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
   "javascript": { "formatter": { "quoteStyle": "single" } },
   "linter": { "rules": { "preset": "recommended" } }

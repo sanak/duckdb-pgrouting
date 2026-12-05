@@ -4,9 +4,10 @@
 // unsigned because only DuckDB's core and community repositories are signed. Datasets are built
 // separately (loader.ts).
 // Remote files are read by HTTP range: without the filesystem option below, DuckDB-Wasm downloads
-// a remote Parquet file whole (Overture's are about 500 MB each). A server that does not answer a
-// ranged HEAD request with 206 (Overture's STAC catalogue behind CloudFront) is still read whole
-// rather than refused. Files registered from buffers are not HTTP files and are unaffected.
+// a remote Parquet file whole (Overture's are about 500 MB each). Reading an https URL in SQL also
+// autoloads httpfs from DuckDB's extension repository, and httpfs then reads remote files itself;
+// public/service-worker.js repairs the one header it gets wrong. Files registered from buffers are
+// not HTTP files and are unaffected.
 import * as duckdb from '@duckdb/duckdb-wasm';
 import baseModule from '@duckdb/duckdb-wasm/dist/duckdb-base.wasm?url';
 import baseWorker from '@duckdb/duckdb-wasm/dist/duckdb-browser-base.worker.js?url';
@@ -82,7 +83,36 @@ function toResultSet(table: Awaited<ReturnType<duckdb.AsyncDuckDBConnection['que
   return { columns, rows };
 }
 
+// How long to wait for public/service-worker.js to take control of the page on a first visit.
+const SERVICE_WORKER_WAIT_MS = 5000;
+
+// Registers public/service-worker.js and waits until it controls the page, so that it also covers
+// the DuckDB-Wasm worker started next. Without it (a browser without service workers, or a failed
+// registration) every query still runs, but the Overture presets fail once they read from S3.
+async function useServiceWorker(): Promise<void> {
+  if (!('serviceWorker' in navigator)) return;
+  const container = navigator.serviceWorker;
+  try {
+    await container.register(`${import.meta.env.BASE_URL}service-worker.js`, { scope: import.meta.env.BASE_URL });
+    if (container.controller) return;
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, SERVICE_WORKER_WAIT_MS);
+      container.addEventListener(
+        'controllerchange',
+        () => {
+          clearTimeout(timer);
+          resolve();
+        },
+        { once: true },
+      );
+    });
+  } catch (error) {
+    console.warn('The service worker is unavailable:', error);
+  }
+}
+
 export async function startSession(): Promise<Session> {
+  await useServiceWorker();
   const bundle = await duckdb.selectBundle(BUNDLES);
   if (!bundle.mainWorker) throw new Error('DuckDB-Wasm bundle has no worker');
   const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(bundle.mainWorker));

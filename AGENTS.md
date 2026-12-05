@@ -130,6 +130,11 @@ function carries a catalog description and an example (`duckdb_functions().descr
   files or tables: its presets read Overture Maps' data from Overture's servers
   (`"network": true`), its map draws the tables they create (`dependsOn`, opening on `view` until
   then), and its map buttons (`inputs`) only rewrite the presets' `SET VARIABLE` lines.
+  Its first https read autoloads httpfs, whose DuckDB-Wasm build URI-encodes the `If-Match` header
+  of every later range read, so S3 rejects them
+  ([duckdb/duckdb-wasm#2306](https://github.com/duckdb/duckdb-wasm/issues/2306));
+  `site/public/service-worker.js` decodes that header until a pinned DuckDB-Wasm has the fix, and
+  is then replaced by a self-unregistering worker at the same URL, since installed workers persist.
   `npm run collect` copies those files, the data from `test/data/<id>/` and every published
   Release's Wasm builds into `site/public/` before a dev server or build.
   `scripts/tests/test_site_presets.py` runs every preset natively, in order and twice; a
