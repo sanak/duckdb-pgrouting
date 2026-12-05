@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Works around duckdb/duckdb-wasm#2306 until a pinned DuckDB-Wasm build has its fix. DuckDB-Wasm's
-// httpfs, which reading an https URL in SQL autoloads, sends the ETag it saw when it opened a remote
-// file in an If-Match header passed through encodeURI, so the quotes every ETag carries arrive as
+// httpfs, which the Playground loads for a network dataset, sends the ETag it saw when it opened a
+// remote file in an If-Match header passed through encodeURI, so the quotes every ETag carries arrive as
 // %22 and the server (Overture's S3 bucket) rejects each read after the first. This worker undoes
 // that encoding and passes every other request through untouched. It is a classic script, not a
 // module, and is served unbundled from public/ so that its URL never changes: a service worker

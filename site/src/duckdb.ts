@@ -4,10 +4,9 @@
 // unsigned because only DuckDB's core and community repositories are signed. Datasets are built
 // separately (loader.ts).
 // Remote files are read by HTTP range: without the filesystem option below, DuckDB-Wasm downloads
-// a remote Parquet file whole (Overture's are about 500 MB each). Reading an https URL in SQL also
-// autoloads httpfs from DuckDB's extension repository, and httpfs then reads remote files itself;
-// public/service-worker.js repairs the one header it gets wrong. Files registered from buffers are
-// not HTTP files and are unaffected.
+// a remote Parquet file whole (Overture's are about 500 MB each). A network dataset loads httpfs
+// (datasets.ts), which then reads remote files itself; public/service-worker.js repairs the one
+// header it gets wrong. Files registered from buffers are not HTTP files and are unaffected.
 import * as duckdb from '@duckdb/duckdb-wasm';
 import baseModule from '@duckdb/duckdb-wasm/dist/duckdb-base.wasm?url';
 import baseWorker from '@duckdb/duckdb-wasm/dist/duckdb-browser-base.worker.js?url';

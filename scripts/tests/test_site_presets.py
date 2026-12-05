@@ -65,9 +65,9 @@ def setup_sql(dataset_id, dataset, presets):
     """Mirrors site/src/datasets.ts setupStatements(), plus INSTALL spatial when anything loads it.
 
     stdlib-only Python cannot import TypeScript, so this deliberately duplicates that function's
-    logic. Keep the two in step. A network dataset also gets httpfs and json: the browser reads
-    https:// URLs and JSON without them, but the CLI needs httpfs, and the locally built one
-    autoloads nothing.
+    logic. Keep the two in step. A network dataset also gets httpfs (which the browser loads too)
+    and json, installed first: the browser autoloads json, but the locally built CLI autoloads
+    nothing.
     """
     lines = []
     if uses_spatial(dataset, presets):

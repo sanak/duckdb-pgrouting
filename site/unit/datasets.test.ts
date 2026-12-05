@@ -145,6 +145,16 @@ test('a dataset may have no files and no tables', () => {
   assert.deepEqual(setupStatements(d), ['ATTACH IF NOT EXISTS \':memory:\' AS "x-y"', 'USE "x-y"', 'LOAD spatial']);
 });
 
+test('a network dataset loads httpfs, which public/service-worker.js repairs', () => {
+  assert.deepEqual(setupStatements(parseDataset('x-y', withMap({}, { network: true }))), [
+    'ATTACH IF NOT EXISTS \':memory:\' AS "x-y"',
+    'USE "x-y"',
+    'LOAD spatial',
+    'LOAD httpfs',
+  ]);
+  assert.ok(!setupStatements(parseDataset('x-y', withMap({}))).includes('LOAD httpfs'));
+});
+
 test('network is false unless the dataset says true', () => {
   assert.equal(parseDataset('x', withMap({})).network, false);
   assert.equal(parseDataset('x', withMap({}, { network: true })).network, true);

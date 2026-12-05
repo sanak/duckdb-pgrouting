@@ -207,6 +207,9 @@ export function useStatement(id: string): string {
 
 // The statements that build a dataset in its own catalog, in order; the catalog stays selected.
 // They can run again after a failure part-way (spatial could not be downloaded, say).
+// A network dataset loads httpfs: without it, DuckDB-Wasm on an https page reads remote files
+// through the browser, which takes the size of a compressed response without Content-Length
+// (Overture's STAC catalogue) from the one byte of a ranged GET (duckdb/duckdb-wasm#2341).
 // Mirrored by scripts/tests/test_site_presets.py's setup_sql() for the native preset test
 // (stdlib-only Python cannot import TypeScript); keep the two in step.
 export function setupStatements(d: Dataset): string[] {
@@ -214,6 +217,7 @@ export function setupStatements(d: Dataset): string[] {
     `ATTACH IF NOT EXISTS ':memory:' AS ${quoteIdent(d.id)}`,
     useStatement(d.id),
     ...(d.spatial ? ['LOAD spatial'] : []),
+    ...(d.network ? ['LOAD httpfs'] : []),
     ...d.tables.map((t) => `CREATE OR REPLACE TABLE ${quoteIdent(t.name)} AS ${t.sql}`),
   ];
 }
