@@ -4,7 +4,7 @@
 The distribution workflow uploads one artifact per platform, each holding a file named after the
 extension alone. A Release holds all of them side by side, so each asset carries the DuckDB version
 and the platform too -- after the first '.', because DuckDB installs a file under the name up to its
-first '.', and that must stay "pgrouting". Native builds are gzipped (DuckDB's INSTALL recognises
+first '.', and that must stay "pgr_duck". Native builds are gzipped (DuckDB's INSTALL recognises
 the gzip magic); Wasm builds are published as built.
 
 Before anything is written, the linux_amd64 build is loaded into the released DuckDB CLI of the
@@ -26,7 +26,7 @@ from typing import List, Sequence, Tuple
 
 import duckdbcli
 
-EXTENSION = "pgrouting"
+EXTENSION = "pgr_duck"
 
 # The platforms the distribution workflow builds, in its own order. A release is all of them or
 # nothing: a missing platform is a failed build, an extra one a workflow change to review first.
@@ -198,7 +198,7 @@ use the Release built for that version.
 These binaries are not signed by DuckDB. Start DuckDB with unsigned extensions allowed
 (`duckdb -unsigned`, or `allow_unsigned_extensions = true` in the client's configuration) only if
 you trust this project. Then run the line for your platform (`PRAGMA platform;` prints it) and
-`LOAD pgrouting;`. To update an existing installation, use `FORCE INSTALL` with the same URL.
+`LOAD pgr_duck;`. To update an existing installation, use `FORCE INSTALL` with the same URL.
 
 | Platform | Command |
 |---|---|
@@ -206,7 +206,7 @@ you trust this project. Then run the line for your platform (`PRAGMA platform;` 
 
 ## DuckDB-Wasm
 
-The `pgrouting.{duckdb}.wasm_*.duckdb_extension.wasm` assets are the Wasm builds. GitHub serves
+The `pgr_duck.{duckdb}.wasm_*.duckdb_extension.wasm` assets are the Wasm builds. GitHub serves
 Release downloads without CORS headers, so DuckDB-Wasm cannot fetch them from here: host the file
 on your own origin and `LOAD '<its URL>'` with `allowUnsignedExtensions: true`.
 

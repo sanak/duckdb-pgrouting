@@ -20,9 +20,9 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 def make_artifacts(root, version="v1.5.5", platforms=release_assets.PLATFORMS):
     """Lay out artifacts the way actions/download-artifact does: one directory per artifact."""
     for platform in platforms:
-        directory = root / "pgrouting-{}-extension-{}".format(version, platform)
+        directory = root / "pgr_duck-{}-extension-{}".format(version, platform)
         directory.mkdir(parents=True)
-        name = "pgrouting.duckdb_extension" + (".wasm" if platform.startswith("wasm_") else "")
+        name = "pgr_duck.duckdb_extension" + (".wasm" if platform.startswith("wasm_") else "")
         (directory / name).write_bytes("binary for {}".format(platform).encode())
 
 
@@ -30,23 +30,27 @@ class NamingTest(unittest.TestCase):
     def test_parse_artifact_dir(self):
         self.assertEqual(
             ("v1.5.5", "windows_amd64_mingw"),
-            release_assets.parse_artifact_dir("pgrouting-v1.5.5-extension-windows_amd64_mingw"),
+            release_assets.parse_artifact_dir("pgr_duck-v1.5.5-extension-windows_amd64_mingw"),
         )
 
     def test_parse_artifact_dir_rejects_other_names(self):
-        for name in ("routing-v1.5.5-extension-linux_amd64", "pgrouting-extension-linux_amd64"):
+        for name in (
+            "routing-v1.5.5-extension-linux_amd64",
+            "pgr_duck-extension-linux_amd64",
+            "pgrouting-v1.5.5-extension-linux_amd64",
+        ):
             with self.assertRaises(release_assets.ReleaseError):
                 release_assets.parse_artifact_dir(name)
 
     def test_native_asset_name(self):
         self.assertEqual(
-            "pgrouting.v1.5.5.osx_arm64.duckdb_extension.gz",
+            "pgr_duck.v1.5.5.osx_arm64.duckdb_extension.gz",
             release_assets.asset_name("v1.5.5", "osx_arm64"),
         )
 
     def test_wasm_asset_name(self):
         self.assertEqual(
-            "pgrouting.v1.5.5.wasm_eh.duckdb_extension.wasm",
+            "pgr_duck.v1.5.5.wasm_eh.duckdb_extension.wasm",
             release_assets.asset_name("v1.5.5", "wasm_eh"),
         )
 
@@ -55,7 +59,7 @@ class NamingTest(unittest.TestCase):
         # extension's own name for every asset.
         for platform in release_assets.PLATFORMS:
             name = release_assets.asset_name("v1.5.5", platform)
-            self.assertEqual("pgrouting", name.split(".", 1)[0])
+            self.assertEqual("pgr_duck", name.split(".", 1)[0])
 
     def test_asset_name_round_trips(self):
         # The DuckDB version contains dots; a parser that splits on '.' gets the platform wrong.
@@ -117,7 +121,7 @@ class CollectTest(unittest.TestCase):
 
     def test_collect_rejects_an_artifact_without_its_file(self):
         make_artifacts(self.root)
-        (self.root / "pgrouting-v1.5.5-extension-osx_arm64" / "pgrouting.duckdb_extension").unlink()
+        (self.root / "pgr_duck-v1.5.5-extension-osx_arm64" / "pgr_duck.duckdb_extension").unlink()
         with self.assertRaises(release_assets.ReleaseError):
             release_assets.collect(self.root)
 
@@ -198,9 +202,9 @@ class VerifyTest(unittest.TestCase):
                 result("extension_version", "v0.1.0"),
                 result("version", "4.0.2"),
             ]
-            release_assets.verify("cli", pathlib.Path("/x/pgrouting.duckdb_extension"), "v0.1.0", "4.0.2")
+            release_assets.verify("cli", pathlib.Path("/x/pgr_duck.duckdb_extension"), "v0.1.0", "4.0.2")
         self.assertEqual(["-unsigned"], list(cls.call_args.kwargs["flags"]))
-        self.assertIn("LOAD '/x/pgrouting.duckdb_extension'", cls.call_args.kwargs["preamble"])
+        self.assertIn("LOAD '/x/pgr_duck.duckdb_extension'", cls.call_args.kwargs["preamble"])
 
     def test_verify_rejects_hash_version(self):
         with mock.patch.object(release_assets.duckdbcli, "DuckDB") as cls:
@@ -244,12 +248,12 @@ class VerifyTest(unittest.TestCase):
 class NotesTest(unittest.TestCase):
     def setUp(self):
         self.notes = release_assets.release_notes(
-            "v0.1.0", "v1.5.5", "be5d9c9" + "0" * 33, "sanak/duckdb-pgrouting", "4.0.2"
+            "v0.1.0", "v1.5.5", "be5d9c9" + "0" * 33, "sanak/pgr_duck", "4.0.2"
         )
 
     def test_has_a_tag_pinned_install_line_per_native_platform(self):
         for platform in release_assets.PLATFORMS:
-            url = "https://github.com/sanak/duckdb-pgrouting/releases/download/v0.1.0/" + (
+            url = "https://github.com/sanak/pgr_duck/releases/download/v0.1.0/" + (
                 release_assets.asset_name("v1.5.5", platform)
             )
             if platform.startswith("wasm_"):
@@ -260,7 +264,7 @@ class NotesTest(unittest.TestCase):
 
     def test_names_the_duckdb_version_source_and_license(self):
         self.assertIn("DuckDB v1.5.5", self.notes)
-        self.assertIn("https://github.com/sanak/duckdb-pgrouting/tree/be5d9c9" + "0" * 33, self.notes)
+        self.assertIn("https://github.com/sanak/pgr_duck/tree/be5d9c9" + "0" * 33, self.notes)
         self.assertIn("GPL-2.0-or-later", self.notes)
         self.assertIn("pgRouting 4.0.2", self.notes)
 

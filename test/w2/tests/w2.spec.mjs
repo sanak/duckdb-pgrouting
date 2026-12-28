@@ -17,7 +17,7 @@ import { bundledPgroutingVersion, bundleOf, EXPECTED_PLATFORM, extensionSource }
 
 const PGROUTING_CMAKELISTS = new URL('../../../third_party/pgrouting/CMakeLists.txt', import.meta.url);
 
-test('pgrouting loads and routes in DuckDB-Wasm', async ({ page }) => {
+test('pgr_duck loads and routes in DuckDB-Wasm', async ({ page }) => {
   const source = extensionSource(process.env);
   const bundle = bundleOf(process.env);
   await page.goto('/');
@@ -40,7 +40,7 @@ test('pgrouting loads and routes in DuckDB-Wasm', async ({ page }) => {
   // A locally served build is checked through its own metadata: DuckDB-Wasm reports an empty
   // extension_version for an extension LOADed by URL (see metadata.mjs).
   if (process.env.W2_EXTENSION_DIR) {
-    const file = join(process.env.W2_EXTENSION_DIR, result.variant, 'pgrouting.duckdb_extension.wasm');
+    const file = join(process.env.W2_EXTENSION_DIR, result.variant, 'pgr_duck.duckdb_extension.wasm');
     const footer = readFooter(readFileSync(file));
     expect(footer.platform).toBe(result.variant);
     expect(footer.duckdbVersion).toBe(result.duckdbVersion);

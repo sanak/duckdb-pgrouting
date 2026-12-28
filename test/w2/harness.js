@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Browser side of W2: starts the pinned DuckDB-Wasm from this server, loads pgrouting, and runs
+// Browser side of W2: starts the pinned DuckDB-Wasm from this server, loads pgr_duck, and runs
 // the smoke queries and one query per function family on the sample graph, the geometry ones
 // with duckdb-spatial loaded. Bundled by esbuild because the package's ESM build imports
 // apache-arrow by bare specifier, which a browser cannot resolve on its own.
@@ -43,15 +43,15 @@ window.runW2 = async function runW2(source, bundleName) {
     out.duckdbVersion = (await rows(query, 'SELECT version() AS v'))[0].v;
 
     if (source.community) {
-      await query('INSTALL pgrouting FROM community');
-      await query('LOAD pgrouting');
+      await query('INSTALL pgr_duck FROM community');
+      await query('LOAD pgr_duck');
     } else {
       const path = source.urlTemplate.replaceAll('{version}', out.duckdbVersion).replaceAll('{variant}', out.variant);
       out.extensionUrl = new URL(path, location.href).href;
       await query(`LOAD '${out.extensionUrl}'`);
     }
     out.extensionVersion = (
-      await rows(query, "SELECT extension_version AS v FROM duckdb_extensions() WHERE extension_name = 'pgrouting'")
+      await rows(query, "SELECT extension_version AS v FROM duckdb_extensions() WHERE extension_name = 'pgr_duck'")
     )[0]?.v;
     out.pgrVersion = (await rows(query, 'SELECT pgr_version() AS v'))[0].v;
 

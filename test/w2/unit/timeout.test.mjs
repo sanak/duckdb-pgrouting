@@ -8,7 +8,7 @@ test('a settled promise passes through', async () => {
 });
 
 test('a hung promise becomes a named timeout', async () => {
-  await assert.rejects(withTimeout(new Promise(() => {}), 20, 'LOAD pgrouting'), /LOAD pgrouting timed out after 0.02 s/);
+  await assert.rejects(withTimeout(new Promise(() => {}), 20, 'LOAD pgr_duck'), /LOAD pgr_duck timed out after 0.02 s/);
 });
 
 test('a step gets at most what is left of the overall budget', async () => {
@@ -25,10 +25,10 @@ test('a step within the budget gets the full step timeout and passes values thro
 });
 
 test('only a threads timeout points at the upstream hang', async () => {
-  const timeout = await withTimeout(new Promise(() => {}), 1, 'LOAD pgrouting').catch((e) => e);
+  const timeout = await withTimeout(new Promise(() => {}), 1, 'LOAD pgr_duck').catch((e) => e);
   const other = new Error('Invalid Input Error: built for v2.0.0');
-  assert.match(errorText(timeout, 'threads'), /^LOAD pgrouting timed out after 0.001 s \(bundle threads; .*#2288\)$/);
-  assert.equal(errorText(timeout, 'base'), 'LOAD pgrouting timed out after 0.001 s');
+  assert.match(errorText(timeout, 'threads'), /^LOAD pgr_duck timed out after 0.001 s \(bundle threads; .*#2288\)$/);
+  assert.equal(errorText(timeout, 'base'), 'LOAD pgr_duck timed out after 0.001 s');
   assert.equal(errorText(other, 'threads'), 'Invalid Input Error: built for v2.0.0');
   assert.equal(errorText('plain', 'threads'), 'plain');
 });

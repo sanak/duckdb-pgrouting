@@ -26,14 +26,14 @@ test('local modes need the extension directory', () => {
 test('site mode uses the site wasm layout, default URL', () => {
   assert.deepEqual(extensionSource({ W2_MODE: 'site' }), {
     mode: 'site',
-    urlTemplate: `${DEFAULT_SITE_URL}/wasm/{version}/{variant}/pgrouting.duckdb_extension.wasm`,
+    urlTemplate: `${DEFAULT_SITE_URL}/wasm/{version}/{variant}/pgr_duck.duckdb_extension.wasm`,
   });
 });
 
 test('site mode strips trailing slashes from a given URL', () => {
   assert.equal(
-    extensionSource({ W2_MODE: 'site', W2_SITE_URL: 'http://localhost:5173/duckdb-pgrouting//' }).urlTemplate,
-    'http://localhost:5173/duckdb-pgrouting/wasm/{version}/{variant}/pgrouting.duckdb_extension.wasm',
+    extensionSource({ W2_MODE: 'site', W2_SITE_URL: 'http://localhost:5173/pgr_duck//' }).urlTemplate,
+    'http://localhost:5173/pgr_duck/wasm/{version}/{variant}/pgr_duck.duckdb_extension.wasm',
   );
 });
 

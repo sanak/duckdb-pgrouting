@@ -1,8 +1,8 @@
 {
-  "name": "duckdb-pgrouting-w2",
+  "name": "pgr-duck-w2",
   "private": true,
   "license": "GPL-2.0-or-later",
-  "description": "Browser smoke test: the pgrouting Wasm build in DuckDB-Wasm",
+  "description": "Browser smoke test: the pgr_duck Wasm build in DuckDB-Wasm",
   "type": "module",
   "scripts": {
     "unit": "node --test \"unit/*.test.mjs\"",

@@ -4,8 +4,8 @@
 // loads from the deployed documentation site; community installs from DuckDB's community
 // repository. {version} and {variant} are filled in by the page once DuckDB-Wasm has started.
 
-export const DEFAULT_SITE_URL = 'https://sanak.github.io/duckdb-pgrouting';
-export const LOCAL_TEMPLATE = '/ext/{variant}/pgrouting.duckdb_extension.wasm';
+export const DEFAULT_SITE_URL = 'https://sanak.github.io/pgr_duck';
+export const LOCAL_TEMPLATE = '/ext/{variant}/pgr_duck.duckdb_extension.wasm';
 
 export function extensionSource(env) {
   const mode = env.W2_MODE || 'artifact';
@@ -18,7 +18,7 @@ export function extensionSource(env) {
       return { mode, urlTemplate: LOCAL_TEMPLATE };
     case 'site': {
       const base = (env.W2_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '');
-      return { mode, urlTemplate: `${base}/wasm/{version}/{variant}/pgrouting.duckdb_extension.wasm` };
+      return { mode, urlTemplate: `${base}/wasm/{version}/{variant}/pgr_duck.duckdb_extension.wasm` };
     }
     case 'community':
       return { mode, community: true };

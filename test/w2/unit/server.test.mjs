@@ -7,7 +7,7 @@ const roots = { files: { '/': '/w2/index.html' }, prefixes: [['/ext/', '/tmp/ext
 
 test('exact files and prefixed files resolve', () => {
   assert.equal(resolvePath('/', roots), '/w2/index.html');
-  assert.equal(resolvePath('/ext/wasm_eh/pgrouting.duckdb_extension.wasm', roots), '/tmp/ext/wasm_eh/pgrouting.duckdb_extension.wasm');
+  assert.equal(resolvePath('/ext/wasm_eh/pgr_duck.duckdb_extension.wasm', roots), '/tmp/ext/wasm_eh/pgr_duck.duckdb_extension.wasm');
   assert.equal(resolvePath('/data/edges.csv', roots), '/repo/test/data/sampledata/edges.csv');
 });
 

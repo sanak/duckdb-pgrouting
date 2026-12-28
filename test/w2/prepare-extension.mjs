@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Lays downloaded Wasm builds out as <out>/<variant>/pgrouting.duckdb_extension.wasm, which
+// Lays downloaded Wasm builds out as <out>/<variant>/pgr_duck.duckdb_extension.wasm, which
 // server.mjs serves under /ext/. Accepts both what `gh run download` writes (one directory per CI
 // artifact) and what `gh release download` writes (Release assets). The file name must stay
-// pgrouting.duckdb_extension.wasm: DuckDB names an extension after its file name up to the first '.'.
+// pgr_duck.duckdb_extension.wasm: DuckDB names an extension after its file name up to the first '.'.
 
 import { copyFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const RELEASE_ASSET = /^pgrouting\.v\d+\.\d+\.\d+\.(wasm_[a-z]+)\.duckdb_extension\.wasm$/;
-const ARTIFACT_DIR = /^pgrouting-v\d+\.\d+\.\d+-extension-(wasm_[a-z]+)$/;
+const RELEASE_ASSET = /^pgr_duck\.v\d+\.\d+\.\d+\.(wasm_[a-z]+)\.duckdb_extension\.wasm$/;
+const ARTIFACT_DIR = /^pgr_duck-v\d+\.\d+\.\d+-extension-(wasm_[a-z]+)$/;
 
 export function variantOf(relativePath) {
   const parts = relativePath.split('/');
   const name = parts.at(-1);
   const asset = RELEASE_ASSET.exec(name);
   if (asset) return asset[1];
-  if (name === 'pgrouting.duckdb_extension.wasm' && parts.length >= 2) {
+  if (name === 'pgr_duck.duckdb_extension.wasm' && parts.length >= 2) {
     const artifact = ARTIFACT_DIR.exec(parts.at(-2));
     if (artifact) return artifact[1];
   }
@@ -48,7 +48,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (plan.size === 0) throw new Error(`no Wasm build found under ${source}`);
   for (const [variant, path] of plan) {
     mkdirSync(join(out, variant), { recursive: true });
-    copyFileSync(join(source, path), join(out, variant, 'pgrouting.duckdb_extension.wasm'));
+    copyFileSync(join(source, path), join(out, variant, 'pgr_duck.duckdb_extension.wasm'));
     console.log(`${variant}: ${path}`);
   }
 }

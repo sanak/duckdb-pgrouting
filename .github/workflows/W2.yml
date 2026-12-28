@@ -25,7 +25,7 @@ on:
       site_url:
         description: "site: the site's base URL"
         type: string
-        default: https://sanak.github.io/duckdb-pgrouting
+        default: https://sanak.github.io/pgr_duck
       bundle:
         description: Which DuckDB-Wasm bundle runs (threads is served cross-origin isolated)
         type: choice
@@ -68,7 +68,7 @@ jobs:
           RUN_ID: ${{ inputs.run_id }}
         run: |
           test -n "$RUN_ID" || { echo "::error::artifact mode needs run_id"; exit 1; }
-          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -p 'pgrouting-*-extension-wasm_*' -D "$RUNNER_TEMP/download"
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -p 'pgr_duck-*-extension-wasm_*' -D "$RUNNER_TEMP/download"
 
       - name: Download the Wasm builds (release)
         if: inputs.mode == 'release'
@@ -76,7 +76,7 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           test -n "$TAG" || { echo "::error::release mode needs tag"; exit 1; }
-          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'pgrouting.*.wasm_*.duckdb_extension.wasm' -D "$RUNNER_TEMP/download"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'pgr_duck.*.wasm_*.duckdb_extension.wasm' -D "$RUNNER_TEMP/download"
 
       - name: Lay the Wasm builds out
         if: inputs.mode == 'artifact' || inputs.mode == 'release'
