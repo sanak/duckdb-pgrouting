@@ -1,5 +1,5 @@
 # name: test/sql/collisions.test
-# description: No public name of the pgrouting extension collides with another catalog entry
+# description: No public name of the pgr_duck extension collides with another catalog entry
 # group: [sql]
 
 # SPDX-License-Identifier: GPL-2.0-or-later
@@ -15,12 +15,12 @@
 # plausibly collides with a geometry, JSON, collation or full-text function, so that is a large
 # cost for a small gain. This omission is a decision, not an oversight.
 
-require pgrouting
+require pgr_duck
 
 # Sanity: the extension really is loaded, so an empty result below means "no collisions" rather
 # than "nothing was there to collide".
 query I
-SELECT count(DISTINCT function_name) FROM duckdb_functions() WHERE tags['ext'] = 'pgrouting';
+SELECT count(DISTINCT function_name) FROM duckdb_functions() WHERE tags['ext'] = 'pgr_duck';
 ----
 87
 
@@ -30,7 +30,7 @@ query TT
 SELECT DISTINCT theirs.function_name, coalesce(theirs.tags['ext'], 'duckdb built-in')
 FROM duckdb_functions() AS ours
 JOIN duckdb_functions() AS theirs USING (function_name)
-WHERE ours.tags['ext'] = 'pgrouting'
-  AND theirs.tags['ext'] IS DISTINCT FROM 'pgrouting'
+WHERE ours.tags['ext'] = 'pgr_duck'
+  AND theirs.tags['ext'] IS DISTINCT FROM 'pgr_duck'
 ORDER BY 1;
 ----

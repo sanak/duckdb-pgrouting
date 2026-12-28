@@ -6,6 +6,7 @@
 // once, and streams the driver's rows out in the shape that driver returns (result_emitters.cpp).
 
 #include "pgrouting/register.hpp"
+#include "pgrouting/extension_name.hpp"
 
 #include <cctype>
 
@@ -192,7 +193,7 @@ OperatorResultType ExecFunction(ExecutionContext &context, TableFunctionInput &d
 }
 
 // Tags this one internal function the same way TagFunctions (spec_functions.cpp) tags
-// every public overload, so both are found by `WHERE tags['ext'] = 'pgrouting'`.
+// every public overload, so both are found by `WHERE tags['ext'] = 'pgr_duck'`.
 void TagExecFunction(ExtensionLoader &loader) {
 	auto &db = loader.GetDatabaseInstance();
 	auto &catalog = Catalog::GetSystemCatalog(db);
@@ -203,7 +204,7 @@ void TagExecFunction(ExtensionLoader &loader) {
 		throw InternalException("pgrouting: _pgr_exec was not registered");
 	}
 	auto &function_entry = entry->Cast<FunctionEntry>();
-	function_entry.tags.insert("ext", "pgrouting");
+	function_entry.tags.insert("ext", PGR_DUCK_EXTENSION_NAME);
 	function_entry.tags.insert("category", "internal");
 }
 

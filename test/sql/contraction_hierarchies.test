@@ -8,7 +8,7 @@
 # (include/contraction/contractionHierarchies.hpp); an ASan build reports that as a
 # container-overflow, so run this file there with ASAN_OPTIONS=detect_container_overflow=0.
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges AS SELECT id, source, target, cost, reverse_cost FROM read_csv_auto('test/data/sampledata/edges.csv');

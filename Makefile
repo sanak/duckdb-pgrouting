@@ -2,7 +2,7 @@
 PROJ_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 
 # Configuration of extension
-EXT_NAME=pgrouting
+EXT_NAME=pgr_duck
 EXT_CONFIG=${PROJ_DIR}extension_config.cmake
 
 # DuckDB v2.0 no longer derives its version from `git describe`: unless DUCKDB_VERSION is set, a

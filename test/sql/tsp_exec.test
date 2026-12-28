@@ -4,7 +4,7 @@
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-require pgrouting
+require pgr_duck
 
 # The undirected cost matrix of upstream's pgr_TSP documentation (pgr_withPointsCostMatrix over the
 # vertices 7, 10, 11 and the points -1, -6), rounded to one decimal. These rows give the same tour

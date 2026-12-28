@@ -182,7 +182,7 @@ def implemented_names(db: duckdbcli.DuckDB) -> Set[str]:
     result = db.query(
         "SELECT DISTINCT lower(tags['pgrouting_name']) AS upstream "
         "FROM duckdb_functions() "
-        "WHERE tags['ext'] = 'pgrouting' AND tags['pgrouting_name'] IS NOT NULL"
+        "WHERE tags['ext'] = 'pgr_duck' AND tags['pgrouting_name'] IS NOT NULL"
     )
     return {row[0] for row in result.rows}
 
@@ -250,7 +250,7 @@ def spatial_names(db: duckdbcli.DuckDB) -> Set[str]:
     result = db.query(
         "SELECT DISTINCT lower(tags['pgrouting_name']) AS upstream "
         "FROM duckdb_functions() "
-        "WHERE tags['ext'] = 'pgrouting' AND tags['pgrouting_requires'] = 'spatial'"
+        "WHERE tags['ext'] = 'pgr_duck' AND tags['pgrouting_requires'] = 'spatial'"
     )
     return {row[0] for row in result.rows}
 
@@ -979,8 +979,8 @@ def prelude(spatial: bool) -> str:
     linked extensions.
     """
     if not spatial:
-        return "require pgrouting\n\n"
-    return ("tags spatial\n\nrequire pgrouting\n\n"
+        return "require pgr_duck\n\n"
+    return ("tags spatial\n\nrequire pgr_duck\n\n"
             "statement ok\nINSTALL spatial;\n\nstatement ok\nLOAD spatial;\n\n")
 
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "pgrouting/register.hpp"
+#include "pgrouting/extension_name.hpp"
 
 #include "duckdb/catalog/catalog.hpp"
 #include "duckdb/catalog/catalog_entry/function_entry.hpp"
@@ -49,7 +50,7 @@ void RegisterMetaFunctions(ExtensionLoader &loader) {
 		throw InternalException("pgrouting: pgr_version was not registered");
 	}
 	auto &function_entry = entry->Cast<FunctionEntry>();
-	function_entry.tags.insert("ext", "pgrouting");
+	function_entry.tags.insert("ext", PGR_DUCK_EXTENSION_NAME);
 	function_entry.tags.insert("pgrouting_name", "pgr_version");
 }
 

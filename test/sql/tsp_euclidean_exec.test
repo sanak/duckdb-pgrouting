@@ -4,7 +4,7 @@
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE coords AS SELECT * FROM (VALUES (1, 0, 0), (2, 3, 0), (3, 3, 4), (4, 0, 4), (5, 1, 2)) AS c(id, x, y);

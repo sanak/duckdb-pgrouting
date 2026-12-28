@@ -6,10 +6,10 @@
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/extension_version.cmake)
 pgrouting_extension_version(PGROUTING_EXTENSION_VERSION ${CMAKE_CURRENT_LIST_DIR})
 
-duckdb_extension_load(pgrouting
+duckdb_extension_load(pgr_duck
     SOURCE_DIR ${CMAKE_CURRENT_LIST_DIR}
     EXTENSION_VERSION "${PGROUTING_EXTENSION_VERSION}"
 )
 # DuckDB v2.0 builds a loaded extension without linking it; the shell and unittest link only the
 # extensions a config lists here.
-duckdb_extension_statically_link(pgrouting)
+duckdb_extension_statically_link(pgr_duck)

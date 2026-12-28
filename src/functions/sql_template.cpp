@@ -2,6 +2,8 @@
 
 #include "sql_template.hpp"
 
+#include "pgrouting/extension_name.hpp"
+
 #include "duckdb/catalog/catalog.hpp"
 #include "duckdb/catalog/catalog_entry/function_entry.hpp"
 #include "duckdb/catalog/catalog_entry/schema_catalog_entry.hpp"
@@ -163,7 +165,7 @@ void RegisterTemplateFunction(ExtensionLoader &loader, TableFunctionSet set, boo
 		throw InternalException("pgrouting: function %s was not registered", name);
 	}
 	auto &function_entry = entry->Cast<FunctionEntry>();
-	function_entry.tags.insert("ext", "pgrouting");
+	function_entry.tags.insert("ext", PGR_DUCK_EXTENSION_NAME);
 	function_entry.tags.insert("pgrouting_name", name);
 	if (needs_spatial) {
 		// Read by scripts/gen_docqueries_tests.py and the catalog-example test, which load spatial

@@ -8,7 +8,7 @@
 # one of six DuckDB queries. The two source/target modes need no spatial extension, so this file
 # runs everywhere (Wasm included); the geometry modes are in extract_vertices_geom.test.
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges AS SELECT * FROM (VALUES

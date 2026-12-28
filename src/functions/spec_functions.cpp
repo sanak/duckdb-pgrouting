@@ -9,6 +9,7 @@
 // SpecBindReplace walks the same row back at call time to build the request _pgr_exec runs.
 
 #include "pgrouting/register.hpp"
+#include "pgrouting/extension_name.hpp"
 
 #include <algorithm>
 
@@ -703,7 +704,7 @@ void TagFunctions(ExtensionLoader &loader) {
 			auto &function_entry = entry->Cast<FunctionEntry>();
 			// The tooling selects the upstream-equivalent functions by this tag, read back from
 			// duckdb_functions(), instead of keeping its own list of them in a script.
-			function_entry.tags.insert("ext", "pgrouting");
+			function_entry.tags.insert("ext", PGR_DUCK_EXTENSION_NAME);
 			function_entry.tags.insert("pgrouting_name", spec.upstream_name);
 			if (spec.scalar_column != nullptr) {
 				// The scalar macro is the same upstream function; untagged, collisions.test would
@@ -713,7 +714,7 @@ void TagFunctions(ExtensionLoader &loader) {
 					throw InternalException("pgrouting: scalar macro %s was not registered", spec.upstream_name);
 				}
 				auto &macro_entry = macro->Cast<FunctionEntry>();
-				macro_entry.tags.insert("ext", "pgrouting");
+				macro_entry.tags.insert("ext", PGR_DUCK_EXTENSION_NAME);
 				macro_entry.tags.insert("pgrouting_name", spec.upstream_name);
 			}
 		}

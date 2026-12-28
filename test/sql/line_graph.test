@@ -4,7 +4,7 @@
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges (id BIGINT, source BIGINT, target BIGINT, cost DOUBLE, reverse_cost DOUBLE);
@@ -38,7 +38,7 @@ edge	BIGINT
 # pgr_lineGraph has one defaulted parameter (directed): two variants; pgr_lineGraphFull one.
 query II
 SELECT count(*) FILTER (WHERE function_name = 'pgr_lineGraph'), count(*) FILTER (WHERE function_name = 'pgr_lineGraphFull')
-FROM duckdb_functions() WHERE tags['ext'] = 'pgrouting';
+FROM duckdb_functions() WHERE tags['ext'] = 'pgr_duck';
 ----
 2	1
 

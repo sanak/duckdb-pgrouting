@@ -4,7 +4,7 @@
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges AS SELECT * EXCLUDE (geom) FROM read_csv_auto('test/data/sampledata/edges.csv');
@@ -21,7 +21,7 @@ CREATE MACRO p() AS 'SELECT pid, edge_id, side, fraction FROM pointsofinterest';
 # Two signatures, each with four defaulted parameters (directed, strict, U_turn_on_edge, details).
 query II
 SELECT function_name, count(*) FROM duckdb_functions()
-WHERE function_name = 'pgr_withPointsVia' AND tags['ext'] = 'pgrouting' GROUP BY ALL;
+WHERE function_name = 'pgr_withPointsVia' AND tags['ext'] = 'pgr_duck' GROUP BY ALL;
 ----
 pgr_withPointsVia	10
 

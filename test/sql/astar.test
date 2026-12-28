@@ -4,7 +4,7 @@
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges AS SELECT * EXCLUDE (geom) FROM read_csv_auto('test/data/sampledata/edges.csv');
@@ -18,7 +18,7 @@ CREATE MACRO plain() AS 'SELECT id, source, target, cost, reverse_cost FROM edge
 # Four defaulted parameters (directed, heuristic, factor, epsilon): five variants per signature.
 query II
 SELECT function_name, count(*) FROM duckdb_functions()
-WHERE function_name IN ('pgr_aStar', 'pgr_aStarCost', 'pgr_aStarCostMatrix') AND tags['ext'] = 'pgrouting'
+WHERE function_name IN ('pgr_aStar', 'pgr_aStarCost', 'pgr_aStarCostMatrix') AND tags['ext'] = 'pgr_duck'
 GROUP BY ALL ORDER BY 1;
 ----
 pgr_aStar	25

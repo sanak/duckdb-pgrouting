@@ -1,10 +1,10 @@
 # name: test/sql/meta.test
-# description: Meta functions of the pgrouting extension
+# description: Meta functions of the pgr_duck extension
 # group: [sql]
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-require pgrouting
+require pgr_duck
 
 # The bundled pgRouting version, under upstream's own function name.
 query T
@@ -27,7 +27,7 @@ true
 query TT
 SELECT function_name, tags['pgrouting_name']
 FROM duckdb_functions()
-WHERE tags['ext'] = 'pgrouting' AND tags['pgrouting_name'] IS NOT NULL
+WHERE tags['ext'] = 'pgr_duck' AND tags['pgrouting_name'] IS NOT NULL
 GROUP BY ALL ORDER BY 1, 2;
 ----
 pgr_TSP	pgr_TSP
@@ -123,18 +123,18 @@ pgr_withPointsVia	pgr_withPointsVia
 # signature with k defaulted parameters is registered as k + 1 variants, each taking the first 0..k
 # of them positionally and all of them by name. pgr_dijkstra has one defaulted parameter
 # (`directed`) and five signatures, so this catalog must carry exactly ten "pgr_dijkstra" entries.
-# The pgrouting tag scopes the count to this extension's own registrations, so another extension
+# The `ext` tag scopes the count to this extension's own registrations, so another extension
 # that also published a function named `pgr_dijkstra` cannot fail this spuriously.
 query I
 SELECT count(*) FROM duckdb_functions()
-WHERE function_name = 'pgr_dijkstra' AND tags['ext'] = 'pgrouting';
+WHERE function_name = 'pgr_dijkstra' AND tags['ext'] = 'pgr_duck';
 ----
 10
 
 # The public name is the upstream name, casing included, for every upstream-equivalent function.
 query I
 SELECT count(*) FROM duckdb_functions()
-WHERE tags['ext'] = 'pgrouting' AND tags['pgrouting_name'] IS NOT NULL
+WHERE tags['ext'] = 'pgr_duck' AND tags['pgrouting_name'] IS NOT NULL
   AND function_name <> tags['pgrouting_name'];
 ----
 0

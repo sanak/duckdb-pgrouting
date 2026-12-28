@@ -18,7 +18,7 @@
 # cheaper one, since the algorithm still only reports costs of paths it actually walked. PostgreSQL
 # runs the same unmodified header and has the same behaviour (see docs/BACKLOG.md).
 
-require pgrouting
+require pgr_duck
 
 require parquet
 

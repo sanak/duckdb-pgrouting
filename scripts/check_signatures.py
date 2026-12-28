@@ -143,7 +143,7 @@ _LIST_SEP = "\x1f"
 def collect_variants(db):
     """Return {upstream function name: [(parameters, parameter_types), ...]} from the catalog.
 
-    tags['ext'] = 'pgrouting' also matches _pgr_exec, the internal in-out table
+    tags['ext'] = 'pgr_duck' also matches _pgr_exec, the internal in-out table
     function, which carries no pgrouting_name; the NULL filter drops it.
 
     The key is the tag lowercased. PostgreSQL case-folds unquoted identifiers, so a
@@ -162,7 +162,7 @@ def collect_variants(db):
         "array_to_string(parameters, chr(31)), "
         "array_to_string(parameter_types, chr(31)) "
         "FROM duckdb_functions() "
-        "WHERE tags['ext'] = 'pgrouting' AND tags['pgrouting_name'] IS NOT NULL "
+        "WHERE tags['ext'] = 'pgr_duck' AND tags['pgrouting_name'] IS NOT NULL "
         "AND function_type <> 'macro' "
         "ORDER BY 1, 2, 3;"
     )
@@ -177,7 +177,7 @@ def collect_variants(db):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Check pgRouting signature coverage.")
     parser.add_argument("--duckdb", default=None,
-                        help="DuckDB binary with the pgrouting extension linked in")
+                        help="DuckDB binary with the pgr_duck extension linked in")
     parser.add_argument("--quiet", action="store_true",
                         help="print failures only, not the coverage report")
     args = parser.parse_args(argv)

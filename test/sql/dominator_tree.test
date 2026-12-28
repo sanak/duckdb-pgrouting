@@ -4,7 +4,7 @@
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges (id BIGINT, source BIGINT, target BIGINT, cost DOUBLE, reverse_cost DOUBLE);
@@ -24,7 +24,7 @@ idom	BIGINT
 
 query T
 SELECT parameter_types FROM duckdb_functions()
-WHERE function_name = 'pgr_lengauerTarjanDominatorTree' AND tags['ext'] = 'pgrouting';
+WHERE function_name = 'pgr_lengauerTarjanDominatorTree' AND tags['ext'] = 'pgr_duck';
 ----
 [VARCHAR, BIGINT]
 

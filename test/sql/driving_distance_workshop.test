@@ -9,7 +9,7 @@
 # sit at its Dijkstra cost from the root, and every vertex Dijkstra finds within the limit must be
 # reported. The limit is small (about 500 m) so the run stays quick.
 
-require pgrouting
+require pgr_duck
 
 require parquet
 

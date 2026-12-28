@@ -8,7 +8,7 @@
 # before running its query can be tested here without duckdb-spatial. The distances and sides are
 # in find_close_edges_geom.test.
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges AS SELECT * FROM (VALUES

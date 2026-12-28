@@ -4,7 +4,7 @@
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges (id BIGINT, source BIGINT, target BIGINT, cost DOUBLE, reverse_cost DOUBLE);
@@ -20,7 +20,7 @@ CREATE TABLE vertices AS SELECT id, in_edges, out_edges FROM pgr_extractVertices
 
 # Two signatures, each with one defaulted parameter (dryrun): four variants.
 query I
-SELECT count(*) FROM duckdb_functions() WHERE function_name = 'pgr_degree' AND tags['ext'] = 'pgrouting';
+SELECT count(*) FROM duckdb_functions() WHERE function_name = 'pgr_degree' AND tags['ext'] = 'pgr_duck';
 ----
 4
 

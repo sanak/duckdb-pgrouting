@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #define DUCKDB_EXTENSION_MAIN
 
-#include "pgrouting_extension.hpp"
+#include "pgr_duck_extension.hpp"
 
 #include "duckdb.hpp"
+#include "pgrouting/extension_name.hpp"
 #include "pgrouting/register.hpp"
 
 namespace duckdb {
@@ -17,17 +18,17 @@ static void LoadInternal(ExtensionLoader &loader) {
 	RegisterDegree(loader);
 }
 
-void PgroutingExtension::Load(ExtensionLoader &loader) {
+void PgrDuckExtension::Load(ExtensionLoader &loader) {
 	LoadInternal(loader);
 }
 
-std::string PgroutingExtension::Name() {
-	return "pgrouting";
+std::string PgrDuckExtension::Name() {
+	return PGR_DUCK_EXTENSION_NAME;
 }
 
-std::string PgroutingExtension::Version() const {
-#ifdef EXT_VERSION_PGROUTING
-	return EXT_VERSION_PGROUTING;
+std::string PgrDuckExtension::Version() const {
+#ifdef EXT_VERSION_PGR_DUCK
+	return EXT_VERSION_PGR_DUCK;
 #else
 	return "";
 #endif
@@ -37,7 +38,7 @@ std::string PgroutingExtension::Version() const {
 
 extern "C" {
 
-DUCKDB_CPP_EXTENSION_ENTRY(pgrouting, loader) {
+DUCKDB_CPP_EXTENSION_ENTRY(pgr_duck, loader) {
 	duckdb::LoadInternal(loader);
 }
 }

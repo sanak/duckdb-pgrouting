@@ -4,7 +4,7 @@
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges (id BIGINT, source BIGINT, target BIGINT, cost DOUBLE, reverse_cost DOUBLE);
@@ -18,7 +18,7 @@ INSERT INTO edges VALUES
 # One signature each with one defaulted parameter (directed): two variants each.
 query II
 SELECT function_name, count(*) FROM duckdb_functions()
-WHERE function_name IN ('pgr_johnson', 'pgr_floydWarshall') AND tags['ext'] = 'pgrouting' GROUP BY ALL ORDER BY 1;
+WHERE function_name IN ('pgr_johnson', 'pgr_floydWarshall') AND tags['ext'] = 'pgr_duck' GROUP BY ALL ORDER BY 1;
 ----
 pgr_floydWarshall	2
 pgr_johnson	2

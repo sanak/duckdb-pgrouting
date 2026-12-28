@@ -8,19 +8,19 @@
 # its documentation tooling show. Selecting by the pgrouting_name tag means a function added later
 # cannot ship without both.
 
-require pgrouting
+require pgr_duck
 
 # Sanity: the selection is not empty, so the zero below means "none missing".
 query I
 SELECT count(DISTINCT function_name) FROM duckdb_functions()
-WHERE tags['ext'] = 'pgrouting' AND tags['pgrouting_name'] IS NOT NULL;
+WHERE tags['ext'] = 'pgr_duck' AND tags['pgrouting_name'] IS NOT NULL;
 ----
 86
 
 # No overload of any of them lacks a description or an example.
 query I
 SELECT count(*) FROM duckdb_functions()
-WHERE tags['ext'] = 'pgrouting' AND tags['pgrouting_name'] IS NOT NULL
+WHERE tags['ext'] = 'pgr_duck' AND tags['pgrouting_name'] IS NOT NULL
   AND (description IS NULL OR description = '' OR len(examples) = 0 OR list_contains(examples, ''));
 ----
 0
@@ -29,7 +29,7 @@ WHERE tags['ext'] = 'pgrouting' AND tags['pgrouting_name'] IS NOT NULL
 query I
 SELECT count(*) FROM (
   SELECT function_name FROM duckdb_functions()
-  WHERE tags['ext'] = 'pgrouting' AND tags['pgrouting_name'] IS NOT NULL
+  WHERE tags['ext'] = 'pgr_duck' AND tags['pgrouting_name'] IS NOT NULL
   GROUP BY function_name HAVING count(DISTINCT description) <> 1);
 ----
 0

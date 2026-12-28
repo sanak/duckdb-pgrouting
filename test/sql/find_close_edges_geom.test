@@ -13,7 +13,7 @@
 
 tags spatial
 
-require pgrouting
+require pgr_duck
 
 statement ok
 INSTALL spatial;

@@ -4,7 +4,7 @@
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges (id BIGINT, source BIGINT, target BIGINT, cost DOUBLE, reverse_cost DOUBLE);
@@ -20,7 +20,7 @@ query II
 SELECT function_name, count(*) FROM duckdb_functions()
 WHERE function_name IN ('pgr_articulationPoints', 'pgr_biconnectedComponents', 'pgr_bridges', 'pgr_makeConnected',
                         'pgr_strongComponents')
-  AND tags['ext'] = 'pgrouting' GROUP BY ALL ORDER BY 1;
+  AND tags['ext'] = 'pgr_duck' GROUP BY ALL ORDER BY 1;
 ----
 pgr_articulationPoints	1
 pgr_biconnectedComponents	1

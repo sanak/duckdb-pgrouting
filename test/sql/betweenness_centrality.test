@@ -4,7 +4,7 @@
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges (id BIGINT, source BIGINT, target BIGINT, cost DOUBLE, reverse_cost DOUBLE);
@@ -17,7 +17,7 @@ INSERT INTO edges VALUES
 
 query II
 SELECT function_name, count(*) FROM duckdb_functions()
-WHERE function_name = 'pgr_betweennessCentrality' AND tags['ext'] = 'pgrouting' GROUP BY ALL;
+WHERE function_name = 'pgr_betweennessCentrality' AND tags['ext'] = 'pgr_duck' GROUP BY ALL;
 ----
 pgr_betweennessCentrality	2
 

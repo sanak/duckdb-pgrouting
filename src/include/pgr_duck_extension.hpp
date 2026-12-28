@@ -5,7 +5,7 @@
 
 namespace duckdb {
 
-class PgroutingExtension : public Extension {
+class PgrDuckExtension : public Extension {
 public:
 	void Load(ExtensionLoader &loader) override;
 	std::string Name() override;

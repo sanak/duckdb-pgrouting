@@ -10,7 +10,7 @@
 
 tags spatial
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges AS

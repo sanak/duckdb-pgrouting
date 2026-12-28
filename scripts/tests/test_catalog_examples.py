@@ -32,7 +32,7 @@ class TestCatalogExamples(unittest.TestCase):
             "SELECT DISTINCT function_name, unnest(examples) AS example, "
             "coalesce(tags['pgrouting_requires'], '') AS requires "
             "FROM duckdb_functions() "
-            "WHERE tags['ext'] = 'pgrouting' AND tags['pgrouting_name'] IS NOT NULL "
+            "WHERE tags['ext'] = 'pgr_duck' AND tags['pgrouting_name'] IS NOT NULL "
             "ORDER BY 1, 2"
         ).rows
         return [(row[0], row[1], row[2]) for row in rows]

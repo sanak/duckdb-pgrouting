@@ -8,7 +8,7 @@
 # NOTICE.md); its costs are way lengths in degrees. The target is the vertex farthest from 7508
 # within 0.01 by driving distance, so a path exists by construction.
 
-require pgrouting
+require pgr_duck
 
 require parquet
 

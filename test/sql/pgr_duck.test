@@ -1,0 +1,12 @@
+# name: test/sql/pgr_duck.test
+# description: The pgr_duck extension loads
+# group: [sql]
+
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+require pgr_duck
+
+query T
+SELECT loaded FROM duckdb_extensions() WHERE extension_name = 'pgr_duck';
+----
+true

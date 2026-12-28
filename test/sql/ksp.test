@@ -4,7 +4,7 @@
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-require pgrouting
+require pgr_duck
 
 statement ok
 CREATE TABLE edges AS SELECT * EXCLUDE (geom) FROM read_csv_auto('test/data/sampledata/edges.csv');
@@ -19,7 +19,7 @@ CREATE MACRO e() AS 'SELECT id, source, target, cost, reverse_cost FROM edges';
 # name is sql/ksp/ksp.sql's; upstream's documentation writes pgr_KSP, which DuckDB also resolves.
 query II
 SELECT function_name, count(*) FROM duckdb_functions()
-WHERE function_name = 'pgr_ksp' AND tags['ext'] = 'pgrouting' GROUP BY ALL;
+WHERE function_name = 'pgr_ksp' AND tags['ext'] = 'pgr_duck' GROUP BY ALL;
 ----
 pgr_ksp	15
 

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.5)
 
-set(TARGET_NAME pgrouting)
+set(TARGET_NAME pgr_duck)
 set(EXTENSION_NAME ${TARGET_NAME}_extension)
 set(LOADABLE_EXTENSION_NAME ${TARGET_NAME}_loadable_extension)
 
@@ -21,7 +21,7 @@ include_directories(src/pg_compat/include)
 include_directories(${PGROUTING_DIR}/include)
 
 set(DUCKDB_PGROUTING_SOURCES
-    src/pgrouting_extension.cpp
+    src/pgr_duck_extension.cpp
     src/exec/exec_common.cpp
     src/exec/exec_function.cpp
     src/exec/input_registry.cpp

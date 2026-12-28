@@ -233,7 +233,7 @@ class TestRender(unittest.TestCase):
         self.assertIn("# group: [pgrouting]\n", text)
         self.assertIn("# SPDX-License-Identifier: GPL-2.0-or-later\n", text)
         self.assertIn("GENERATED FILE", text)
-        self.assertIn("require pgrouting\n", text)
+        self.assertIn("require pgr_duck\n", text)
         self.assertIn("# q2\nquery IIR\nSELECT * FROM pgr_Dijkstra('x', 6, 10);\n----\n1\t1\t0\n", text)
         self.assertIn("# q99: skipped - not implemented: pgr_dijkstraVia\n", text)
         self.assertTrue(text.endswith("\n"))
@@ -788,7 +788,7 @@ class TestSpatialRender(unittest.TestCase):
         items = [gen.Emitted("o0", "I", "SELECT 1;", [["1"]])]
         text = gen.render("utilities", "findCloseEdges", items, spatial=True)
         tags = text.index("tags spatial\n")
-        require = text.index("require pgrouting\n")
+        require = text.index("require pgr_duck\n")
         install = text.index("statement ok\nINSTALL spatial;\n")
         load = text.index("statement ok\nLOAD spatial;\n")
         loader = text.index(export_sampledata.LOADER_SQL.strip())
@@ -801,7 +801,7 @@ class TestSpatialRender(unittest.TestCase):
         items = [gen.Emitted("q1", "I", "SELECT 1;", [["1"]])]
         text = gen.render("dijkstra", "dijkstra", items)
         self.assertNotIn("spatial", text)
-        self.assertIn("\n\nrequire pgrouting\n\n" + export_sampledata.LOADER_SQL.strip(), text)
+        self.assertIn("\n\nrequire pgr_duck\n\n" + export_sampledata.LOADER_SQL.strip(), text)
 
 
 class TestStaleOutputsKeepsUnverifiedSpatialPages(unittest.TestCase):
