@@ -5,7 +5,7 @@
 # extension/loader/static_extension_autoregister.cpp, which it compiles into the duckdb target.
 # Under Emscripten that target is a static archive, and the unittest links it rather than the
 # program-level loader, so the linker drops the unreferenced object: no extension is registered
-# and every `require pgrouting` test is skipped. DuckDB's own comment on that file says to compile
+# and every `require pgr_duck` test is skipped. DuckDB's own comment on that file says to compile
 # it into the program, so this compiles it into unittest once every target exists.
 #
 # That relies on the duckdb target being a static archive. Emscripten 3.1.71's CMake platform file

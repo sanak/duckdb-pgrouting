@@ -197,8 +197,8 @@ Functions deliberately not ported are listed, each with its reason, in
 ## DuckDB-Wasm
 
 To try it without installing anything, open the
-[Playground](https://sanak.github.io/pgr_duck/): it serves the newest Release's Wasm builds
-and runs them on pgRouting's sample graph, on the Hiroshima road network of
+[Playground](https://sanak.github.io/pgr_duck/): it serves the Wasm builds of every
+`pgr_duck` Release (the newest one for each DuckDB version) and runs them on pgRouting's sample graph, on the Hiroshima road network of
 the [pgRouting workshop](https://workshop.pgrouting.org/) with the workshop's queries adapted to
 DuckDB, or on Overture Maps roads for an area you choose on the map, which its queries read from
 Overture's servers and turn into a routable graph step by step, with the routes drawn on a map.

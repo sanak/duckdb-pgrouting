@@ -88,7 +88,7 @@ function carries a catalog description and an example (`duckdb_functions().descr
 - `cmake/extension_version.cmake` — the version a tagged build reports, passed to DuckDB from
   `extension_config.cmake` because DuckDB v1.5's own derivation never matched a tag; DuckDB
   v2.0 derives the same version itself, and the file stays until a tagged v2.0 build confirms it.
-- `src/pgrouting_extension.cpp` — extension entry point (`LoadInternal`).
+- `src/pgr_duck_extension.cpp` — extension entry point (`LoadInternal`).
 - `src/pg_compat/` — PostgreSQL stub headers and the replaced upstream definitions. Compiled
   only into pg_compat and pgRouting translation units: the stub `postgres.h` defines `ERROR` as
   a macro and DuckDB has an enumerator of that name, so the two must never meet in one
@@ -417,9 +417,10 @@ deploys it to GitHub Pages from `main` — on pushes and by hand after a Release
    `pgrouting_requires = spatial` marks a function whose queries need duckdb-spatial; the tooling
    reads it the same way. The `ext` tag holds this extension's own name, `pgr_duck`
    (`PGR_DUCK_EXTENSION_NAME`, `src/include/pgrouting/extension_name.hpp`). The extension was
-   named `pgrouting` until `v0.5.1`; names that still say `pgrouting` (these two tags,
-   `third_party/pgrouting`, `src/include/pgrouting/`, `test/sql/pgrouting/`,
-   `test/pgrouting_*.json`) refer to upstream pgRouting and keep that spelling.
+   named `pgrouting` until `v0.5.1`. Names that refer to upstream pgRouting keep that spelling:
+   these two tags, `third_party/pgrouting`, `cmake/pgrouting_sources.cmake`, the `PGROUTING_*`
+   CMake variables, `test/sql/pgrouting/` and `test/pgrouting_*.json`. Internal names that no
+   user sees (`src/include/pgrouting/`, the `duckdb_pgrouting` namespace) were kept as they were.
 8. The Python tooling under `scripts/` uses the standard library only. No `pip install` step exists
    in CI or in the developer prerequisites, and its tests use `unittest`, not `pytest`. A
    dependency that would need one is a reason to change the approach, not to add the dependency.
