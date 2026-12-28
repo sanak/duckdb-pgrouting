@@ -1,4 +1,4 @@
-# duckdb-pgrouting
+# pgr_duck
 
 A DuckDB extension that brings [pgRouting](https://pgrouting.org/)'s graph algorithms to DuckDB,
 with pgRouting's own SQL API, `pgr_` function names included. pgRouting's C++ code is compiled
@@ -8,9 +8,14 @@ unmodified and statically linked; only its PostgreSQL-specific layers are replac
 > project or the Open Source Geospatial Foundation. pgRouting is a trademark of its owners; DuckDB
 > is a trademark of the DuckDB Foundation.
 
+Until `v0.5.1` the extension was named `pgrouting` and this repository `duckdb-pgrouting`; those
+Releases keep their `pgrouting.*` asset names and load with `LOAD pgrouting`. From `v0.6.0` on it
+is `pgr_duck`: install a newer Release and run `LOAD pgr_duck` instead. The function names are
+unchanged.
+
 ## Install
 
-Each [GitHub Release](https://github.com/sanak/duckdb-pgrouting/releases) is built for one DuckDB
+Each [GitHub Release](https://github.com/sanak/pgr_duck/releases) is built for one DuckDB
 version, named in its title and in its asset names. An extension loads only into the exact DuckDB
 version it was built for, so pick the newest Release built for yours.
 
@@ -23,8 +28,8 @@ allowed. Do that only if you trust this project.
 SELECT version();   -- your DuckDB version, e.g. v1.5.6
 PRAGMA platform;    -- your platform, e.g. osx_arm64
 
-INSTALL 'https://github.com/sanak/duckdb-pgrouting/releases/download/<tag>/pgrouting.<duckdb version>.<platform>.duckdb_extension.gz';
-LOAD pgrouting;
+INSTALL 'https://github.com/sanak/pgr_duck/releases/download/<tag>/pgr_duck.<duckdb version>.<platform>.duckdb_extension.gz';
+LOAD pgr_duck;
 ```
 
 Every Release's notes list the ready-to-paste `INSTALL` line for each platform. To update, run
@@ -192,19 +197,19 @@ Functions deliberately not ported are listed, each with its reason, in
 ## DuckDB-Wasm
 
 To try it without installing anything, open the
-[Playground](https://sanak.github.io/duckdb-pgrouting/): it serves the Wasm builds of every
-published Release and runs them on pgRouting's sample graph, on the Hiroshima road network of
+[Playground](https://sanak.github.io/pgr_duck/): it serves the newest Release's Wasm builds
+and runs them on pgRouting's sample graph, on the Hiroshima road network of
 the [pgRouting workshop](https://workshop.pgrouting.org/) with the workshop's queries adapted to
 DuckDB, or on Overture Maps roads for an area you choose on the map, which its queries read from
 Overture's servers and turn into a routable graph step by step, with the routes drawn on a map.
 
 GitHub serves Release downloads without CORS headers, so DuckDB-Wasm cannot fetch the Wasm assets
-from a Release directly. Host `pgrouting.<duckdb version>.<variant>.duckdb_extension.wasm` on your
-own origin under the name `pgrouting.duckdb_extension.wasm` (DuckDB takes the extension's name from
+from a Release directly. Host `pgr_duck.<duckdb version>.<variant>.duckdb_extension.wasm` on your
+own origin under the name `pgr_duck.duckdb_extension.wasm` (DuckDB takes the extension's name from
 the file name) and load it with `allowUnsignedExtensions: true`:
 
 ```sql
-LOAD 'https://example.org/wasm/v1.5.6/wasm_eh/pgrouting.duckdb_extension.wasm';
+LOAD 'https://example.org/wasm/v2.0.1/wasm_eh/pgr_duck.duckdb_extension.wasm';
 ```
 
 Memory is the limit in the browser: wasm32 caps the heap at 4 GB, and browsers usually allow

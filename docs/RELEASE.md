@@ -18,8 +18,8 @@ Release is created as a draft and published by a person.
 - **One DuckDB version per Release.** An extension loads only into the DuckDB version it was built
   for. Asset names carry that version after the first `.` (DuckDB names an extension after its
   file name up to the first `.`):
-  `pgrouting.<duckdb version>.<platform>.duckdb_extension.gz` (native, gzipped) and
-  `pgrouting.<duckdb version>.<variant>.duckdb_extension.wasm` (Wasm).
+  `pgr_duck.<duckdb version>.<platform>.duckdb_extension.gz` (native, gzipped) and
+  `pgr_duck.<duckdb version>.<variant>.duckdb_extension.wasm` (Wasm).
 - **The version a build reports** (`duckdb_extensions().extension_version`) is the tag only when
   the build's checkout contains the tag and the tag points at the built commit; otherwise it is
   the commit hash. Pushing the tag starts its own distribution run for exactly that reason, and
@@ -71,8 +71,8 @@ Release is created as a draft and published by a person.
    ```sql
    -- duckdb -unsigned
    INSTALL '<the INSTALL URL for this platform from the notes>';
-   LOAD pgrouting;
-   SELECT extension_version FROM duckdb_extensions() WHERE extension_name = 'pgrouting';  -- vX.Y.Z
+   LOAD pgr_duck;
+   SELECT extension_version FROM duckdb_extensions() WHERE extension_name = 'pgr_duck';  -- vX.Y.Z
    SELECT pgr_version();
    ```
    Then redeploy the Playground, which copies the Wasm builds of published Releases only, and
@@ -163,6 +163,6 @@ Registration in DuckDB's community-extensions repository waits until the pgRouti
 responded to a courtesy notice about the use of its name. When it happens:
 
 1. Open the descriptor pull request, with `repo.ref` at the released commit on `main`.
-2. After the community build is published, verify `INSTALL pgrouting FROM community` on
+2. After the community build is published, verify `INSTALL pgr_duck FROM community` on
    shell.duckdb.org and run W2 in `community` mode.
 3. Make `FROM community` the default install instruction in the README and on the site.

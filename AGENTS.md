@@ -4,7 +4,7 @@ Guidance for coding agents (and humans) working on this repository.
 
 ## Overview
 
-`duckdb-pgrouting` is a DuckDB extension (`LOAD pgrouting`) that exposes pgRouting's graph
+`pgr_duck` is a DuckDB extension (`LOAD pgr_duck`) that exposes pgRouting's graph
 algorithms with pgRouting's own SQL API, function names included (`pgr_dijkstra`,
 `pgr_bdDijkstra`). pgRouting's C++ code (`third_party/pgrouting`, a submodule pinned to a release
 tag) is compiled **unmodified** and statically linked; only its PostgreSQL-specific layers are
@@ -158,7 +158,7 @@ git submodule update --init --recursive
 export VCPKG_TOOLCHAIN_PATH=<vcpkg>/scripts/buildsystems/vcpkg.cmake
 GEN=ninja make debug           # or: make release / make relassert
 make test_debug                # all sqllogictests
-build/debug/test/unittest test/sql/pgrouting.test   # a single test file
+build/debug/test/unittest test/sql/pgr_duck.test   # a single test file
 ```
 
 DuckDB's debug and relassert builds have ASan on, and upstream's `pgr_contractionHierarchies` reads an
@@ -215,7 +215,7 @@ fast-forwards to, when a Wasm pin move cannot land apart from build changes; see
 `docs/RELEASE.md`. A pushed `v*` tag runs the distribution pipeline, and its `Draft GitHub
 Release` job turns that run's eight artifacts into a draft Release: `scripts/release_assets.py`
 names them
-`pgrouting.<duckdb version>.<platform>.duckdb_extension.gz` / `…<variant>.duckdb_extension.wasm`,
+`pgr_duck.<duckdb version>.<platform>.duckdb_extension.gz` / `…<variant>.duckdb_extension.wasm`,
 refuses a build whose reported version is not the tag, and writes `SHA256SUMS` and the notes. A
 person publishes the draft. W2 (`test/w2/`, run through `W2.yml`) checks the Wasm build in a real
 browser before and after tagging. The whole procedure is `docs/RELEASE.md`.
@@ -224,7 +224,7 @@ W2 locally (downloads Playwright's Chromium once):
 
 ```bash
 cd test/w2 && npm ci && npx playwright install chromium
-gh run download <run id> -p 'pgrouting-*-extension-wasm_*' -D /tmp/w2-download
+gh run download <run id> -p 'pgr_duck-*-extension-wasm_*' -D /tmp/w2-download
 node prepare-extension.mjs /tmp/w2-download /tmp/w2-ext
 W2_MODE=artifact W2_EXTENSION_DIR=/tmp/w2-ext npm test                     # base bundle (wasm_eh)
 W2_MODE=artifact W2_EXTENSION_DIR=/tmp/w2-ext W2_BUNDLE=threads npm test   # threads (wasm_threads)
@@ -415,7 +415,11 @@ deploys it to GitHub Pages from `main` — on pushes and by hand after a Release
    The tooling reads the set of implemented functions back from `duckdb_functions()` through
    that tag and nowhere else; never keep a second list of them in a script.
    `pgrouting_requires = spatial` marks a function whose queries need duckdb-spatial; the tooling
-   reads it the same way.
+   reads it the same way. The `ext` tag holds this extension's own name, `pgr_duck`
+   (`PGR_DUCK_EXTENSION_NAME`, `src/include/pgrouting/extension_name.hpp`). The extension was
+   named `pgrouting` until `v0.5.1`; names that still say `pgrouting` (these two tags,
+   `third_party/pgrouting`, `src/include/pgrouting/`, `test/sql/pgrouting/`,
+   `test/pgrouting_*.json`) refer to upstream pgRouting and keep that spelling.
 8. The Python tooling under `scripts/` uses the standard library only. No `pip install` step exists
    in CI or in the developer prerequisites, and its tests use `unittest`, not `pytest`. A
    dependency that would need one is a reason to change the approach, not to add the dependency.
