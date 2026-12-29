@@ -251,6 +251,9 @@ class NotesTest(unittest.TestCase):
             "v0.1.0", "v1.5.5", "be5d9c9" + "0" * 33, "sanak/pgr_duck", "4.0.2"
         )
 
+
+    def test_names_the_extension_in_the_first_line(self):
+        self.assertTrue(self.notes.startswith("pgr_duck v0.1.0 for **DuckDB v1.5.5**"), self.notes[:80])
     def test_has_a_tag_pinned_install_line_per_native_platform(self):
         for platform in release_assets.PLATFORMS:
             url = "https://github.com/sanak/pgr_duck/releases/download/v0.1.0/" + (

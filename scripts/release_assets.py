@@ -188,7 +188,7 @@ def release_notes(
         if not _is_wasm(p)
     )
     return """\
-pgrouting {tag} for **DuckDB {duckdb}**, bundling pgRouting {pgr}.
+pgr_duck {tag} for **DuckDB {duckdb}**, bundling pgRouting {pgr}.
 
 An extension loads only into the DuckDB version it was built for. For another DuckDB version,
 use the Release built for that version.
