@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-// Release asset names are pgrouting.<duckdb version>.<platform or wasm variant>.duckdb_extension.<gz|wasm>.
+// Release asset names are pgr_duck.<duckdb version>.<platform or wasm variant>.duckdb_extension.<gz|wasm>.
 // The version itself contains dots, so the name is matched as a whole, never split on '.'.
 
-const ASSET_NAME = /^pgrouting\.(v\d+\.\d+\.\d+)\.([a-z0-9_]+)\.duckdb_extension\.(gz|wasm)$/;
+const ASSET_NAME = /^pgr_duck\.(v\d+\.\d+\.\d+)\.([a-z0-9_]+)\.duckdb_extension\.(gz|wasm)$/;
 
 export interface WasmAsset {
   tag: string;

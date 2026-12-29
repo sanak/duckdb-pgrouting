@@ -93,7 +93,7 @@ function copyWasmBuilds(): void {
     console.warn('wasm: no published Release has a Wasm asset; continuing without Wasm builds');
     return;
   }
-  const download = mkdtempSync(join(tmpdir(), 'pgrouting-wasm-'));
+  const download = mkdtempSync(join(tmpdir(), 'pgr-duck-wasm-'));
   try {
     for (const a of chosen) {
       gh(['release', 'download', a.tag, '-R', repo, '-p', a.name, '-D', download, '--clobber']);
