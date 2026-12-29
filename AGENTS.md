@@ -213,7 +213,7 @@ go into the code.
 Releases are tags on `main`, apart from such a v1.5 fix Release, or on a branch `main` then
 fast-forwards to, when a Wasm pin move cannot land apart from build changes; see
 `docs/RELEASE.md`. A pushed `v*` tag runs the distribution pipeline, and its `Draft GitHub
-Release` job turns that run's eight artifacts into a draft Release: `scripts/release_assets.py`
+Release` job turns that run's seven artifacts into a draft Release: `scripts/release_assets.py`
 names them
 `pgr_duck.<duckdb version>.<platform>.duckdb_extension.gz` / `…<variant>.duckdb_extension.wasm`,
 refuses a build whose reported version is not the tag, and writes `SHA256SUMS` and the notes. A

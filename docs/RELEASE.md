@@ -3,7 +3,7 @@
 A release is a tag on `main` (a v1.5 fix Release, if one is ever cut, is a tag on
 `v1.5-variegata`; see *A v1.5 fix Release* below, and *A release whose Wasm pin cannot land
 apart from build changes* for a tag on a branch `main` then fast-forwards to). It produces a
-GitHub Release that holds the eight platform builds of the extension for one DuckDB version. The
+GitHub Release that holds the seven platform builds of the extension for one DuckDB version. The
 Release is created as a draft and published by a person.
 
 ## Background
@@ -53,10 +53,10 @@ Release is created as a draft and published by a person.
    git tag -a vX.Y.Z -m "vX.Y.Z"
    git push origin vX.Y.Z
    ```
-   The tag's distribution run builds and tests all eight platforms again, then its `Draft GitHub
+   The tag's distribution run builds and tests all seven platforms again, then its `Draft GitHub
    Release` job verifies the linux_amd64 build in the released DuckDB CLI (the reported version
    must equal the tag, `pgr_version()` the bundled pgRouting version) and creates the draft.
-4. **Review the draft**: eight assets plus `SHA256SUMS`, the title names the DuckDB version, and
+4. **Review the draft**: seven assets plus `SHA256SUMS`, the title names the DuckDB version, and
    the notes list one `INSTALL` line per native platform. Then run W2 against the draft, once per
    bundle:
    ```bash
@@ -119,7 +119,7 @@ draft pull request into `main`, and the release is cut from that branch:
 2. **W2 against the branch build**, as in step 2 above but with `--ref <branch>` and the branch's
    distribution run id, both bundles.
 3. **Tag the branch head** with an annotated tag, as in step 3 above but on the branch. Review the
-   draft (eight assets) and run W2 `release` with `--ref <branch>`, both bundles. A person
+   draft (seven assets) and run W2 `release` with `--ref <branch>`, both bundles. A person
    publishes it.
 4. **Fast-forward `main`**: `git push origin <branch>:main`, never a merge commit, so the tag's
    commit becomes `main`'s. That push redeploys the Playground with the new Wasm builds; then run
@@ -145,7 +145,8 @@ Only when a v1.5 fix (see *Background*) is to be released to DuckDB v1.5 users. 
    git push origin v0.4.Z
    ```
    The branch's own distribution workflow drafts the Release, as on `main`.
-4. **Review the draft** as above, running W2 with `--ref v1.5-variegata`.
+4. **Review the draft** as above, running W2 with `--ref v1.5-variegata`. It has nine assets, not
+   seven: that branch still builds `osx_amd64` and `wasm_mvp`.
 5. **Publish it without making it the latest**: untick *Set as the latest release* in the
    publish form. GitHub otherwise marks the newly published Release as Latest, and whatever
    follows `releases/latest` would hand DuckDB v2.0 users a build that does not load. If it was

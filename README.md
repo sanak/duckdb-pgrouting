@@ -36,8 +36,9 @@ Every Release's notes list the ready-to-paste `INSTALL` line for each platform. 
 `FORCE INSTALL` with the newer Release's URL. Keep the tag in the URL rather than using
 `releases/latest/download/`: the latest Release may be built for a newer DuckDB version than yours.
 
-Platforms: `linux_amd64`, `linux_arm64`, `osx_amd64`, `osx_arm64`, `windows_amd64`,
-`windows_amd64_mingw`, and DuckDB-Wasm (`wasm_eh`, `wasm_threads`; see below).
+Platforms: `linux_amd64`, `linux_arm64`, `osx_arm64`, `windows_amd64`, `windows_amd64_mingw`, and
+DuckDB-Wasm (`wasm_eh`, `wasm_threads`; see below). `v0.6.0` is the last Release with an
+`osx_amd64` (Intel Mac) build; on newer versions, build the extension from source there.
 
 Releases are built from `main`, which targets the current DuckDB v2.0 release; the latest
 Release, `v0.6.0`, is built for DuckDB v2.0.1. `v0.4.1` is the last Release for DuckDB v1.5.6,

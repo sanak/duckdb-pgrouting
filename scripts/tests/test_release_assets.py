@@ -87,8 +87,8 @@ class CollectTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_collects_all_eight(self):
-        self.assertEqual(8, len(release_assets.PLATFORMS))
+    def test_collects_all_seven(self):
+        self.assertEqual(7, len(release_assets.PLATFORMS))
         make_artifacts(self.root)
         artifacts = release_assets.collect(self.root)
         self.assertEqual(sorted(release_assets.PLATFORMS), sorted(a.platform for a in artifacts))
@@ -105,6 +105,12 @@ class CollectTest(unittest.TestCase):
         with self.assertRaises(release_assets.ReleaseError) as caught:
             release_assets.collect(self.root)
         self.assertIn("linux_amd64_musl", str(caught.exception))
+
+    def test_collect_rejects_osx_amd64(self):
+        make_artifacts(self.root, platforms=release_assets.PLATFORMS + ("osx_amd64",))
+        with self.assertRaises(release_assets.ReleaseError) as caught:
+            release_assets.collect(self.root)
+        self.assertIn("osx_amd64", str(caught.exception))
 
     def test_collect_rejects_wasm_mvp(self):
         make_artifacts(self.root, platforms=release_assets.PLATFORMS + ("wasm_mvp",))
@@ -146,7 +152,7 @@ class WriteAssetsTest(unittest.TestCase):
     def test_native_assets_are_gzip_of_the_build(self):
         paths = release_assets.write_assets(self.artifacts, self.root / "out")
         native = [p for p in paths if p.name.endswith(".gz")]
-        self.assertEqual(6, len(native))
+        self.assertEqual(5, len(native))
         for path in native:
             platform = release_assets.parse_asset_name(path.name)[1]
             self.assertEqual("binary for {}".format(platform).encode(), gzip.decompress(path.read_bytes()))
@@ -167,7 +173,7 @@ class WriteAssetsTest(unittest.TestCase):
     def test_sha256sums_lists_every_asset_sorted(self):
         paths = release_assets.write_assets(self.artifacts, self.root / "out")
         lines = release_assets.sha256sums(paths).splitlines()
-        self.assertEqual(8, len(lines))
+        self.assertEqual(7, len(lines))
         names = [line.split("  ", 1)[1] for line in lines]
         self.assertEqual(sorted(names), names)
         first = sorted(paths, key=lambda p: p.name)[0]
