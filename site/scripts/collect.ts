@@ -25,7 +25,7 @@ import { parsePresetFile } from '../src/presets.ts';
 import { newestPerTarget, parseAssetName, type WasmAsset } from './assets.ts';
 
 const site = join(dirname(fileURLToPath(import.meta.url)), '..');
-const repo = process.env.GITHUB_REPOSITORY ?? 'sanak/duckdb-pgrouting';
+const repo = process.env.GITHUB_REPOSITORY ?? 'sanak/pgr_duck';
 const allowEmpty = process.argv.includes('--allow-empty');
 
 function gh(args: string[]): string {

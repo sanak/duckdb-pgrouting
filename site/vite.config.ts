@@ -2,8 +2,8 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  // Served from https://sanak.github.io/duckdb-pgrouting/.
-  base: '/duckdb-pgrouting/',
+  // Served from https://sanak.github.io/pgr_duck/.
+  base: '/pgr_duck/',
   // MapLibre's worker imports a shared chunk, so it must stay an ES module worker.
   worker: { format: 'es' },
   build: {

@@ -1,8 +1,8 @@
 {
-  "name": "duckdb-pgrouting-site",
+  "name": "pgr-duck-site",
   "private": true,
   "license": "MIT",
-  "description": "Browser Playground for the pgrouting DuckDB extension",
+  "description": "Browser Playground for the pgr_duck DuckDB extension",
   "type": "module",
   "engines": {
     "node": ">=24"
