@@ -146,7 +146,9 @@ function carries a catalog description and an example (`duckdb_functions().descr
 - `docs/images/` — the logo: README headers for light and dark mode (lettering outlined from the
   Outfit font, since GitHub loads no web fonts in an SVG) and the square icon. The elephant's inner
   lines are drawn in the background colour, so change both together. `site/public/favicon.svg` is
-  the simplified version for small sizes.
+  the simplified version for small sizes. `social-preview.png` is the repository's social preview
+  image: GitHub does not read it from here, so after changing it upload it by hand under Settings →
+  General → Social preview.
 - `docs/RELEASE.md` — how a release is cut; `docs/UPSTREAM_SYNC.md` — how pgRouting is bumped.
 
 ## Build and test
@@ -402,7 +404,8 @@ deploys it to GitHub Pages from `main` — on pushes and by hand after a Release
    exemptions: `vcpkg.json` and `test/w2/package.json` / `package-lock.json` (JSON has no comment
    syntax; `package.json` states the licence in its `license` field), the CSV test fixtures under
    `test/data/` (CSV has no comment syntax either, and a `#` line would be read as data), the
-   Parquet data files under `test/data/` (binary), `test/data/workshop-hiroshima/NOTICE.md`
+   Parquet data files under `test/data/` and `docs/images/social-preview.png` (binary),
+   `test/data/workshop-hiroshima/NOTICE.md`
    (Markdown) and `test/configs/skip_spatial.json` (JSON), the Markdown documentation
    (`README.md`, `AGENTS.md`, `CLAUDE.md`) and `LICENSE`, and `.gitignore` / `.gitmodules` (git
    metadata, not source).
