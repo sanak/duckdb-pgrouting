@@ -1,5 +1,10 @@
 # pgr_duck
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/header-dark.svg">
+  <img alt="pgr_duck: pgRouting for DuckDB" src="docs/images/header-light.svg">
+</picture>
+
 A DuckDB extension that brings [pgRouting](https://pgrouting.org/)'s graph algorithms to DuckDB,
 with pgRouting's own SQL API, `pgr_` function names included. pgRouting's C++ code is compiled
 unmodified and statically linked; only its PostgreSQL-specific layers are replaced.

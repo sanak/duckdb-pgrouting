@@ -143,6 +143,10 @@ function carries a catalog description and an example (`duckdb_functions().descr
   presets after the network steps also run in Checks against made-up segments. Every
   `pgrouting_name`-tagged function needs at least one preset; the same file fails when one has
   none.
+- `docs/images/` — the logo: README headers for light and dark mode (lettering outlined from the
+  Outfit font, since GitHub loads no web fonts in an SVG) and the square icon. The elephant's inner
+  lines are drawn in the background colour, so change both together. `site/public/favicon.svg` is
+  the simplified version for small sizes.
 - `docs/RELEASE.md` — how a release is cut; `docs/UPSTREAM_SYNC.md` — how pgRouting is bumped.
 
 ## Build and test

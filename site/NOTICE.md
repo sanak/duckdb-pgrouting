@@ -3,6 +3,7 @@
 | Content | Source | Licence |
 |---|---|---|
 | `index.html` and the site's own code in `assets/index-*.js` / `assets/index-*.css` | this repository's `site/` | MIT (`site/LICENSE`) |
+| `favicon.svg` | this repository's `site/public/` | MIT (`site/LICENSE`) |
 | npm packages in `assets/`: the DuckDB-Wasm `.wasm` and worker files, the MapLibre worker, and the parts of `index-*.js` / `index-*.css` they supply (DuckDB-Wasm, Apache Arrow, MapLibre GL JS, Tabulator, …) | npm | their own licences, listed in `third-party-licenses.txt` next to the page |
 | `data/index.json`, `data/*/dataset.json`, `data/sampledata/presets.json` | this repository's `site/datasets/` | MIT (`site/LICENSE`) |
 | `data/sampledata/*.csv` — the sample graph | pgRouting's sample data, via this repository's `test/data/sampledata/` | GPL-2.0-or-later |
