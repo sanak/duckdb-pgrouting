@@ -149,6 +149,9 @@ function carries a catalog description and an example (`duckdb_functions().descr
   the simplified version for small sizes. `social-preview.png` is the repository's social preview
   image: GitHub does not read it from here, so after changing it upload it by hand under Settings →
   General → Social preview.
+- `docs/FUNCTIONS.md`, `docs/DIFFERENCES.md`, `docs/WASM.md`, `docs/LEGACY_RELEASES.md` — the user
+  documentation. `README.md` stays a short entry page that links to them; the last one covers
+  installing from a GitHub Release, which is deprecated in favour of the community repository.
 - `docs/RELEASE.md` — how a release is cut; `docs/UPSTREAM_SYNC.md` — how pgRouting is bumped.
 
 ## Build and test
@@ -407,8 +410,8 @@ deploys it to GitHub Pages from `main` — on pushes and by hand after a Release
    Parquet data files under `test/data/` and `docs/images/social-preview.png` (binary),
    `test/data/workshop-hiroshima/NOTICE.md`
    (Markdown) and `test/configs/skip_spatial.json` (JSON), the Markdown documentation
-   (`README.md`, `AGENTS.md`, `CLAUDE.md`) and `LICENSE`, and `.gitignore` / `.gitmodules` (git
-   metadata, not source).
+   (`README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/*.md`) and `LICENSE`, and
+   `.gitignore` / `.gitmodules` (git metadata, not source).
    Under `site/` the identifier is `MIT` instead (`site/LICENSE`), in the same comment forms plus
    `/* … */` in CSS; `site/package.json`, `site/package-lock.json`, `site/tsconfig.json`,
    `site/.nvmrc`, `site/NOTICE.md` and the JSON files under `site/datasets/` are exempt like their

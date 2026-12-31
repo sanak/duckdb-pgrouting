@@ -43,7 +43,7 @@ Release is created as a draft and published by a person.
    gh workflow run W2.yml --ref main -f mode=artifact -f run_id=<run id> -f bundle=base
    gh workflow run W2.yml --ref main -f mode=artifact -f run_id=<run id> -f bundle=threads
    ```
-   Both must pass, unless `README.md`'s *DuckDB-Wasm* section records that `wasm_threads` does
+   Both must pass, unless `docs/WASM.md` records that `wasm_threads` does
    not load yet: then base must pass and threads must fail only at its `LOAD`. W2 checks
    `pgr_version()` against the pgRouting version of its own checkout, so it runs from the line
    that built the binaries.
@@ -66,7 +66,7 @@ Release is created as a draft and published by a person.
    They must pass as in step 2; they also check that the Wasm build's embedded metadata names the
    tag as the extension version (DuckDB-Wasm itself reports an empty version for an extension
    loaded by URL). While `wasm_threads` does not load, add that to the draft's notes with the
-   README's issue links.
+   issue links from `docs/WASM.md`.
 5. **Publish** the draft on GitHub. Then, on one platform:
    ```sql
    -- duckdb -unsigned
@@ -173,7 +173,9 @@ its descriptor names; publishing a Release here changes nothing there. After pub
    LOAD pgr_duck;`, then the `extension_version` query of step 5 above.
 3. Run W2, which refuses unsigned builds in this mode:
    `gh workflow run W2.yml --ref main -f mode=community`.
-4. Update the DuckDB version the README's *Install* and *DuckDB-Wasm* sections name, if it changed.
+4. If the DuckDB version changed, update it in the README's *Install* section, `docs/WASM.md` and
+   `docs/LEGACY_RELEASES.md`, whose table also gets a row for the last Release built for the old
+   version.
 
 The descriptor has one `repo.ref`, and DuckDB rebuilds it for each new DuckDB version. When that
 version needs changes here, the community build is missing until a descriptor pull request names a

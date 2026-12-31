@@ -116,7 +116,7 @@ decision rather than an oversight.
   and keeps them when directed.
 - **The line graphs, the closure lists, the circuits, the dominator tree's numbering and
   `pgr_stoerWagner`'s tied cuts depend on the edge order.** Each follows the order the vertices or
-  edges enter the graph (see README's "Differences"); the tests assert the order-free facts
+  edges enter the graph (see `docs/DIFFERENCES.md`); the tests assert the order-free facts
   wherever the answer is not forced.
 - **The flow functions keep upstream's answers.** `pgr_edgeDisjointPaths` with many sources and
   one target swaps `start_vid` and `end_vid` (its SQL wrapper selects them in the other order);
