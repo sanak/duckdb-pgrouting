@@ -20,17 +20,37 @@ unchanged.
 
 ## Install
 
-Each [GitHub Release](https://github.com/sanak/pgr_duck/releases) is built for one DuckDB
-version, named in its title and in its asset names. An extension loads only into the exact DuckDB
-version it was built for, so pick the newest Release built for yours.
+`pgr_duck` is a [DuckDB community extension](https://duckdb.org/community_extensions/). In DuckDB
+v2.0.1:
 
-The binaries are not signed by DuckDB, so DuckDB has to be started with unsigned extensions
+```sql
+INSTALL pgr_duck FROM community;
+LOAD pgr_duck;
+```
+
+DuckDB signs community builds, so no special setting is needed. To update, run
+`UPDATE EXTENSIONS (pgr_duck);` and restart DuckDB. If you installed `pgr_duck` from a GitHub Release
+before, switch with `FORCE INSTALL pgr_duck FROM community;`.
+
+Platforms: `linux_amd64`, `linux_arm64`, `osx_arm64`, `windows_amd64`, `windows_amd64_mingw`, and
+DuckDB-Wasm (`wasm_eh`, `wasm_threads`; see below). There is no community build for `osx_amd64`
+(Intel Mac): `v0.6.0` is the last GitHub Release with one, and for newer versions build the
+extension from source there.
+
+### From a GitHub Release
+
+Use a [GitHub Release](https://github.com/sanak/pgr_duck/releases) for a particular version of the
+extension, for DuckDB v1.5, or for an Intel Mac. Each Release is built for one DuckDB version, named
+in its title and in its asset names. An extension loads only into the exact DuckDB version it was
+built for, so pick the newest Release built for yours.
+
+These binaries are not signed by DuckDB, so DuckDB has to be started with unsigned extensions
 allowed. Do that only if you trust this project.
 
 ```sql
 -- Start the CLI with: duckdb -unsigned
 -- (other clients: set allow_unsigned_extensions = true in the connection configuration)
-SELECT version();   -- your DuckDB version, e.g. v1.5.6
+SELECT version();   -- your DuckDB version, e.g. v2.0.1
 PRAGMA platform;    -- your platform, e.g. osx_arm64
 
 INSTALL 'https://github.com/sanak/pgr_duck/releases/download/<tag>/pgr_duck.<duckdb version>.<platform>.duckdb_extension.gz';
@@ -40,10 +60,6 @@ LOAD pgr_duck;
 Every Release's notes list the ready-to-paste `INSTALL` line for each platform. To update, run
 `FORCE INSTALL` with the newer Release's URL. Keep the tag in the URL rather than using
 `releases/latest/download/`: the latest Release may be built for a newer DuckDB version than yours.
-
-Platforms: `linux_amd64`, `linux_arm64`, `osx_arm64`, `windows_amd64`, `windows_amd64_mingw`, and
-DuckDB-Wasm (`wasm_eh`, `wasm_threads`; see below). `v0.6.0` is the last Release with an
-`osx_amd64` (Intel Mac) build; on newer versions, build the extension from source there.
 
 Releases are built from `main`, which targets the current DuckDB v2.0 release; the latest
 Release, `v0.6.0`, is built for DuckDB v2.0.1. `v0.4.1` is the last Release for DuckDB v1.5.6,
@@ -209,8 +225,11 @@ the [pgRouting workshop](https://workshop.pgrouting.org/) with the workshop's qu
 DuckDB, or on Overture Maps roads for an area you choose on the map, which its queries read from
 Overture's servers and turn into a routable graph step by step, with the routes drawn on a map.
 
-GitHub serves Release downloads without CORS headers, so DuckDB-Wasm cannot fetch the Wasm assets
-from a Release directly. Host `pgr_duck.<duckdb version>.<variant>.duckdb_extension.wasm` on your
+In your own page, `INSTALL pgr_duck FROM community; LOAD pgr_duck;` works as it does natively, with a
+DuckDB-Wasm build that embeds DuckDB v2.0.1.
+
+To serve a Release's build yourself instead: GitHub sends Release downloads without CORS headers, so
+DuckDB-Wasm cannot fetch the Wasm assets from a Release directly. Host `pgr_duck.<duckdb version>.<variant>.duckdb_extension.wasm` on your
 own origin under the name `pgr_duck.duckdb_extension.wasm` (DuckDB takes the extension's name from
 the file name) and load it with `allowUnsignedExtensions: true`:
 

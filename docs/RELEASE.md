@@ -158,12 +158,24 @@ Only when a v1.5 fix (see *Background*) is to be released to DuckDB v1.5 users. 
    nothing more is needed.
 6. **No community step**: the community descriptor follows `main`.
 
-## Community extensions (later)
+## Community extensions
 
-Registration in DuckDB's community-extensions repository waits until the pgRouting project has
-responded to a courtesy notice about the use of its name. When it happens:
+`pgr_duck` is registered in
+[duckdb/community-extensions](https://github.com/duckdb/community-extensions) as
+`extensions/pgr_duck/description.yml`, and `INSTALL pgr_duck FROM community` is the default install
+instruction in the README and on the site. That repository builds, signs and publishes the commit
+its descriptor names; publishing a Release here changes nothing there. After publishing a Release:
 
-1. Open the descriptor pull request, with `repo.ref` at the released commit on `main`.
-2. After the community build is published, verify `INSTALL pgr_duck FROM community` on
-   shell.duckdb.org and run W2 in `community` mode.
-3. Make `FROM community` the default install instruction in the README and on the site.
+1. Open a pull request there that sets `extension.version` and `repo.ref` to the Release's version
+   and commit. Keep `vcpkg_commit` equal to the one in `MainDistributionPipeline.yml`. Its
+   workflows wait for a maintainer's approval, and a merge builds and publishes the extension.
+2. Check it in a stock DuckDB CLI, without `-unsigned`: `FORCE INSTALL pgr_duck FROM community;
+   LOAD pgr_duck;`, then the `extension_version` query of step 5 above.
+3. Run W2, which refuses unsigned builds in this mode:
+   `gh workflow run W2.yml --ref main -f mode=community`.
+4. Update the DuckDB version the README's *Install* and *DuckDB-Wasm* sections name, if it changed.
+
+The descriptor has one `repo.ref`, and DuckDB rebuilds it for each new DuckDB version. When that
+version needs changes here, the community build is missing until a descriptor pull request names a
+commit that has them. An older version of the extension cannot be installed from there; its GitHub
+Release stays the way to get one.

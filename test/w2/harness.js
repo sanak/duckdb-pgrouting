@@ -36,7 +36,8 @@ window.runW2 = async function runW2(source, bundleName) {
     out.crossOriginIsolated = globalThis.crossOriginIsolated === true;
     const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(bundle.mainWorker));
     await step(db.instantiate(bundle.mainModule, bundle.pthreadWorker), 'DuckDB-Wasm instantiate');
-    await step(db.open({ allowUnsignedExtensions: true }), 'DuckDB-Wasm open');
+    // The community repository's builds are signed, so they must load without this option.
+    await step(db.open({ allowUnsignedExtensions: !source.community }), 'DuckDB-Wasm open');
     const conn = await step(db.connect(), 'DuckDB-Wasm connect');
     const query = (sql) => step(conn.query(sql), sql);
     out.variant = (await rows(query, 'PRAGMA platform'))[0].platform;
