@@ -76,6 +76,7 @@ struct EdgeCensus {
 	std::size_t rows = 0;
 	std::size_t inserted = 0;
 	std::size_t self_loops = 0; // inserted rows whose source is their target
+	std::size_t vertices = 0;   // distinct ends of all rows, inserted or not
 };
 EdgeCensus CountEdges(const DriverRequest &request);
 

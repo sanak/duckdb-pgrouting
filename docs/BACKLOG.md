@@ -79,7 +79,8 @@ decision rather than an oversight.
 - **Three upstream crashes on degenerate graphs are answered with no rows instead.**
   `pgr_biconnectedComponents` over a graph whose every usable edge is a self-loop makes upstream's
   `biconnectedComponents` (`src/components/components.cpp`) index an empty vector, and
-  `pgr_sloanOrdering` over vertices without a usable edge crashes inside Boost's `sloan_ordering`;
+  `pgr_sloanOrdering` over more than two vertices without a usable edge crashes inside Boost's
+  `sloan_ordering` (upstream answers one or two vertices itself since 4.0.3);
   either ends the process, as it would end a PostgreSQL backend. The adapter checks the
   materialized edges first and returns no rows without calling the driver
   (`src/pg_compat/src/drivers_graph.cpp`, `drivers_unified.cpp`). `pgr_chinesePostman` and
@@ -154,14 +155,6 @@ decision rather than an oversight.
   and a `cost` that differs from `reverse_cost`, collapse to the last one read), and its witness
   search bound is an integer, so with every cost below 1 no shortcut is made. Candidates to
   report upstream.
-- **`pgr_contractionHierarchies` reads its priority queue after emptying it**
-  (`include/contraction/contractionHierarchies.hpp`, the log line and the comparison after the
-  last pop). A release build reads the pair it just popped, deterministically; a build with libc++
-  hardening or `_GLIBCXX_ASSERTIONS` aborts on every call that ranks at least one vertex (a call
-  whose vertices are all forbidden does not), and ASan reports a container-overflow, so relassert
-  runs `test/sql/contraction_hierarchies.test` and the generated Hierarchies page with
-  `ASAN_OPTIONS=detect_container_overflow=0`. No adapter guard can avoid a read inside the
-  algorithm. A candidate to report upstream.
 - **A Chinese Postman tour of thousands of steps can exhaust a thread's stack.** Upstream's
   `EulerCircuitDFS` (`include/chinese/chinesePostman.hpp`) recurses once per step of the tour: on
   a 512 KB stack (a macOS worker thread) a tour of 5000 to 8000 steps overflows it and ends the

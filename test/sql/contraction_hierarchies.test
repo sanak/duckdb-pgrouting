@@ -3,10 +3,6 @@
 # group: [sql]
 
 # SPDX-License-Identifier: GPL-2.0-or-later
-#
-# Upstream's contraction reads its priority queue once more after emptying it
-# (include/contraction/contractionHierarchies.hpp); an ASan build reports that as a
-# container-overflow, so run this file there with ASAN_OPTIONS=detect_container_overflow=0.
 
 require pgr_duck
 

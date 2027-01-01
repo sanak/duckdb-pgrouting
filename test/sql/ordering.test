@@ -101,11 +101,14 @@ cuthill	5 6 10
 king	5 6 10
 sloan	3 7
 
-# A graph with vertices but no usable edge: upstream's Sloan ordering would crash; no rows here.
-query I
-SELECT count(*) FROM pgr_sloanOrdering('SELECT 1 AS id, 1 AS source, 2 AS target, -1.0 AS cost, -1.0 AS reverse_cost');
+# A graph with vertices but no usable edge: upstream lists one or two vertices, and would crash on
+# more; no rows there.
+query III
+SELECT (SELECT count(DISTINCT node) FROM pgr_sloanOrdering('SELECT 1 AS id, 1 AS source, 1 AS target, -1.0 AS cost, -1.0 AS reverse_cost')),
+       (SELECT count(DISTINCT node) FROM pgr_sloanOrdering('SELECT 1 AS id, 1 AS source, 2 AS target, -1.0 AS cost, -1.0 AS reverse_cost')),
+       (SELECT count(*) FROM pgr_sloanOrdering('SELECT * FROM (VALUES (1, 1, 2, -1.0, -1.0), (2, 2, 3, -1.0, -1.0)) t(id, source, target, cost, reverse_cost)'));
 ----
-0
+1	2	0
 
 # WHERE cost >= 0 drops edges rather than reversing them, keeping only the ones usable forward,
 # each one-way, read in id order: one topological order, which every kept edge follows forward.

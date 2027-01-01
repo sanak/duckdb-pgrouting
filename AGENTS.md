@@ -170,11 +170,6 @@ make test_debug                # all sqllogictests
 build/debug/test/unittest test/sql/pgr_duck.test   # a single test file
 ```
 
-DuckDB's debug and relassert builds have ASan on, and upstream's `pgr_contractionHierarchies` reads an
-empty priority queue (`contractionHierarchies.hpp`), so running its tests
-(`test/sql/contraction_hierarchies.test` and the generated Hierarchies page) under those builds needs
-`ASAN_OPTIONS=detect_container_overflow=0`.
-
 Wasm (requires `source <emsdk>/emsdk_env.sh`, and `VCPKG_TOOLCHAIN_PATH` exported as above):
 
 ```bash

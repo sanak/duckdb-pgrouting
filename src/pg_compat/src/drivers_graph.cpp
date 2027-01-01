@@ -7,6 +7,7 @@
 #include "driver_groups.hpp"
 
 #include <initializer_list>
+#include <unordered_set>
 
 #include "drivers/coloring/bipartite_driver.h"
 #include "drivers/coloring/edgeColoring_driver.h"
@@ -42,22 +43,28 @@ EdgeCensus CountEdges(const DriverRequest &request) {
 		return census;
 	}
 	census.rows = InputRowCount(input);
+	std::unordered_set<int64_t> vertices;
 	for (std::size_t row = 0; row < census.rows; row++) {
 		for (const int column : {id, source, target, cost, reverse_cost}) {
 			if (column != -1 && IsNull(input, row, column)) {
 				return EdgeCensus();
 			}
 		}
+		const auto source_id = ReadInt64(input, row, source);
+		const auto target_id = ReadInt64(input, row, target);
+		vertices.insert(source_id);
+		vertices.insert(target_id);
 		const bool inserted =
 		    ReadDouble(input, row, cost) >= 0 || (reverse_cost != -1 && ReadDouble(input, row, reverse_cost) >= 0);
 		if (!inserted) {
 			continue;
 		}
 		census.inserted++;
-		if (ReadInt64(input, row, source) == ReadInt64(input, row, target)) {
+		if (source_id == target_id) {
 			census.self_loops++;
 		}
 	}
+	census.vertices = vertices.size();
 	census.readable = true;
 	return census;
 }

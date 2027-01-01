@@ -35,9 +35,10 @@ bool CallUnifiedDriver(const DriverRequest &request, const DriverArrays &, Drive
 		// whose vertices have no edge between them -- an edge query whose every row has both costs
 		// negative, since do_ordering still extracts those rows' vertices. Nothing is ordered; the
 		// driver is not called. Boost sizes a vector by the graph's maximum degree and indexes it by
-		// degree; with no inserted edge that vector is empty.
+		// degree; with no inserted edge that vector is empty. Upstream answers one or two vertices
+		// itself, without calling Boost, so those graphs reach the driver.
 		const auto census = CountEdges(request);
-		if (census.readable && census.rows > 0 && census.inserted == 0) {
+		if (census.readable && census.vertices > 2 && census.inserted == 0) {
 			return true;
 		}
 		do_ordering(request.edges_sql, SLOAN, call.id_rows, call.count, log, notice, err);

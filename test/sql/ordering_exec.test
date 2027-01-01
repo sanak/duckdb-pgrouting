@@ -117,7 +117,8 @@ FROM _pgr_exec((SELECT edges FROM graphs WHERE name = 'two edges'), edges_sql :=
 4	2	3
 
 # No usable edge: king and sloan extract the four vertices anyway. Upstream's Sloan ordering crashes
-# the process on a graph without edges; the guard answers with no rows instead. King lists them.
+# the process on a graph of more than two vertices without edges; the guard answers with no rows
+# instead. King lists them. test/sql/ordering.test has the graphs of one and two vertices.
 query II
 SELECT
   (SELECT count(*) FROM _pgr_exec((SELECT edges FROM graphs WHERE name = 'no usable edge'),

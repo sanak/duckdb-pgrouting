@@ -55,9 +55,7 @@ the following checklist, in order. Every step either passes or tells you exactly
    pgr_contractionHierarchies) call their drivers from `src/pg_compat/src/drivers_contraction.cpp`;
    treat them the same way. Re-read `sql/contraction/deadEndContraction.sql` and
    `linearContraction.sql` at every bump (`ContractionFlags` in `src/functions/contraction_specs.cpp`
-   copies their fixed methods and cycles), and `include/contraction/contractionHierarchies.hpp`:
-   while it reads `minPQ.top()` after the queue empties, relassert runs its tests with
-   `ASAN_OPTIONS=detect_container_overflow=0`.
+   copies their fixed methods and cycles).
 2. Update `cmake/pgrouting_sources.cmake` for added or removed upstream files, one entry at a
    time. Never glob: the list is deliberately explicit so that a new upstream file is a decision
    rather than an accident. Do not list a `*_process.cpp` (those talk to PostgreSQL and this
@@ -97,7 +95,8 @@ the following checklist, in order. Every step either passes or tells you exactly
    `src/pg_compat/src/drivers_graph.cpp` and `drivers_unified.cpp` answer two graphs with no rows
    instead of calling the driver: pgr_biconnectedComponents over self-loops only
    (`biconnectedComponents` in `src/components/components.cpp` indexes an empty vector) and
-   pgr_sloanOrdering over vertices without edges (Boost's `sloan_ordering` crashes). Re-read both
+   pgr_sloanOrdering over more than two vertices without edges (Boost's `sloan_ordering` crashes;
+   since 4.0.3 `src/ordering/sloanOrdering.cpp` answers one or two vertices itself). Re-read both
    at a bump; if upstream guards them, delete the guard and its tests' comments.
 6. Run `python3 scripts/check_signatures.py`. It reports signatures that upstream added, removed or
    retyped. Adapt the overload tables (`src/functions/*_specs.cpp`) for new, changed or
