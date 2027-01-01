@@ -1,0 +1,85 @@
+# name: test/sql/asymmetric_costs.test
+# description: pgr_bdDijkstra, pgr_aStar, pgr_bdAstar: costs that differ per direction, parallel edges
+# group: [sql]
+
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+require pgr_duck
+
+# Edges 1 and 2 are cheaper against their direction; edges 3 and 4 are parallel, one-way, and 4 is
+# the cheaper. No edge costs less than its length, so the default A* heuristic is admissible.
+statement ok
+CREATE TABLE asym AS SELECT * FROM (VALUES
+  (1, 1, 2, 7.0, 2.0, 0.0, 0.0, 1.0, 0.0), (2, 2, 3, 7.0, 2.0, 1.0, 0.0, 2.0, 0.0),
+  (3, 3, 4, 5.0, -1.0, 2.0, 0.0, 3.0, 0.0), (4, 3, 4, 3.0, -1.0, 2.0, 0.0, 3.0, 0.0))
+  t(id, source, target, cost, reverse_cost, x1, y1, x2, y2);
+
+# Undirected: an edge is used once, at its lower usable cost (pgRouting before 4.0.3 returned
+# every node and edge twice).
+
+query IIRR
+SELECT node, edge, cost, agg_cost
+FROM pgr_bdDijkstra('SELECT * FROM asym', 1, 4, directed := false) ORDER BY seq;
+----
+1	1	2	0
+2	2	2	2
+3	4	3	4
+4	-1	0	7
+
+query IIRR
+SELECT node, edge, cost, agg_cost
+FROM pgr_aStar('SELECT * FROM asym', 1, 4, directed := false) ORDER BY seq;
+----
+1	1	2	0
+2	2	2	2
+3	4	3	4
+4	-1	0	7
+
+query IIRR
+SELECT node, edge, cost, agg_cost
+FROM pgr_bdAstar('SELECT * FROM asym', 1, 4, directed := false) ORDER BY seq;
+----
+1	1	2	0
+2	2	2	2
+3	4	3	4
+4	-1	0	7
+
+# Directed: each direction keeps its own cost, and the cheaper parallel edge wins.
+
+query IIRR
+SELECT node, edge, cost, agg_cost
+FROM pgr_bdDijkstra('SELECT * FROM asym', 1, 4, directed := true) ORDER BY seq;
+----
+1	1	7	0
+2	2	7	7
+3	4	3	14
+4	-1	0	17
+
+query IIRR
+SELECT node, edge, cost, agg_cost
+FROM pgr_aStar('SELECT * FROM asym', 1, 4, directed := true) ORDER BY seq;
+----
+1	1	7	0
+2	2	7	7
+3	4	3	14
+4	-1	0	17
+
+query IIRR
+SELECT node, edge, cost, agg_cost
+FROM pgr_bdAstar('SELECT * FROM asym', 1, 4, directed := true) ORDER BY seq;
+----
+1	1	7	0
+2	2	7	7
+3	4	3	14
+4	-1	0	17
+
+query R
+SELECT agg_cost FROM pgr_bdDijkstraCost('SELECT * FROM asym', 1, 4, directed := false)
+UNION ALL
+SELECT agg_cost FROM pgr_aStarCost('SELECT * FROM asym', 1, 4, directed := false)
+UNION ALL
+SELECT agg_cost FROM pgr_bdAstarCost('SELECT * FROM asym', 1, 4, directed := false);
+----
+7
+7
+7

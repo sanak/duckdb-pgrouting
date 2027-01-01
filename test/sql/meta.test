@@ -10,7 +10,7 @@ require pgr_duck
 query T
 SELECT pgr_version();
 ----
-4.0.2
+4.0.3
 
 # The pre-rename spelling is gone rather than kept as an alias.
 statement error
