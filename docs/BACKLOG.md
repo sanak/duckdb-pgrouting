@@ -211,6 +211,17 @@ decision rather than an oversight.
   many-target case only for that direction). PostgreSQL runs the same unmodified header and has the
   same behaviour, so this is not a regression introduced here; it is not fixed here because upstream
   files are never modified. A candidate to report upstream.
+- **The `pgr_bdDijkstra` and `pgr_bdAstar` families can return a dearer-than-optimal route.** Both
+  search through `include/cpp_common/bidirectional.hpp`, whose `found()` considers only vertices
+  finished from both sides and ends the search at the first one that is dearer than the best so
+  far, without comparing the two queues' tops with that best; a cheaper route whose meeting vertex
+  is not finished yet is lost. Over `(1,3,4,3,5),(2,2,4,3,9),(3,1,4,5,3),(4,1,2,3,3),(5,3,2,9,1)`
+  (`id, source, target, cost, reverse_cost`), directed, `pgr_bdDijkstra` from 1 to 4 answers 6 where
+  `pgr_dijkstra` answers 5. `pgr_bdAstar` does the same with a heuristic that is always 0, so the
+  heuristic is not the cause. `found()` also moves the meeting vertex to a later one of equal cost
+  (`>=`), so a zero-cost edge can add a detour: `(1,1,3,3,-1),(2,2,3,3,0)`, undirected, from 1 to 3
+  passes `1, 3, 2, 3`, at the right total cost. The code is the same in 4.0.2 and 4.0.3; it is not
+  fixed here because upstream files are never modified. A candidate to report upstream.
 - **Driver allocations are not counted by `memory_limit`.** pgRouting's drivers build their graphs
   and results with `new` and `malloc`, which DuckDB's buffer manager never sees, so a query's
   routing work can exceed `memory_limit` (and, in Wasm, press against the 4 GB address space)

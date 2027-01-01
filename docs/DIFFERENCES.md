@@ -107,6 +107,9 @@ Except for `memory_limit`, which is a DuckDB setting, these come from pgRouting'
   thousand edges, and a Chinese Postman tour of more than about five thousand steps.
 - **`pgr_aStar`, `pgr_aStarCost` and `pgr_aStarCostMatrix`** can return a route that costs more than
   the best one when one source has several targets. Use `pgr_dijkstra` where that matters.
+- **The `pgr_bdDijkstra` and `pgr_bdAstar` families** occasionally return a route that costs more
+  than the best one, even for one source and one target. Where an edge costs 0, the route can also
+  pass through a vertex twice. Use `pgr_dijkstra` where that matters.
 - **`pgr_contractionHierarchies`** is slow on large graphs: thousands of road segments take seconds
   to minutes. Its output is not a query-ready hierarchy either. `vertex_order` is not the
   contraction order, and the shortcuts do not always complete the hierarchy.
