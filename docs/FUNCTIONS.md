@@ -1,8 +1,8 @@
 # Functions
 
-`pgr_duck` has eighty-five pgRouting functions, which cover two hundred and thirty-two of pgRouting
-4.0's signatures, plus `pgr_version()`. Names, parameters and result columns are pgRouting's, so the
-[pgRouting documentation](https://docs.pgrouting.org/4.0/en/) describes each one. What differs in
+`pgr_duck` has ninety pgRouting functions, which cover two hundred and forty of pgRouting 4.1's
+signatures, plus `pgr_version()`. Names, parameters and result columns are pgRouting's, so the
+[pgRouting documentation](https://docs.pgrouting.org/4.1/en/) describes each one. What differs in
 DuckDB is in [Differences from pgRouting](DIFFERENCES.md).
 
 | Family | Functions |
@@ -23,9 +23,9 @@ DuckDB is in [Differences from pgRouting](DIFFERENCES.md).
 | Coloring | `pgr_sequentialVertexColoring`, `pgr_bipartite`, `pgr_edgeColoring` |
 | Ordering | `pgr_cuthillMckeeOrdering`, `pgr_kingOrdering`, `pgr_sloanOrdering`, `pgr_topologicalSort` |
 | All pairs | `pgr_johnson`, `pgr_floydWarshall` |
-| Metrics | `pgr_betweennessCentrality`, `pgr_bandwidth`, `pgr_degree` |
-| Graph structure | `pgr_isPlanar`, `pgr_lineGraph`, `pgr_lineGraphFull`, `pgr_transitiveClosure`, `pgr_lengauerTarjanDominatorTree`, `pgr_hawickCircuits`, `pgr_stoerWagner` |
-| Flow | `pgr_maxFlow`, `pgr_pushRelabel`, `pgr_boykovKolmogorov`, `pgr_edmondsKarp`, `pgr_maxFlowMinCost`, `pgr_maxFlowMinCost_Cost`, `pgr_edgeDisjointPaths`, `pgr_maxCardinalityMatch`, `pgr_chinesePostman`, `pgr_chinesePostmanCost` |
+| Metrics | `pgr_betweennessCentrality`, `pgr_bandwidth`, `pgr_coreNumbers`, `pgr_degree` |
+| Graph structure | `pgr_isPlanar`, `pgr_makeBiconnectedPlanar`, `pgr_planarFaces`, `pgr_lineGraph`, `pgr_lineGraphFull`, `pgr_transitiveClosure`, `pgr_lengauerTarjanDominatorTree`, `pgr_hawickCircuits`, `pgr_hawickUniqueCircuits`, `pgr_stoerWagner` |
+| Flow | `pgr_maxFlow`, `pgr_pushRelabel`, `pgr_boykovKolmogorov`, `pgr_edmondsKarp`, `pgr_maxFlowMinCost`, `pgr_maxFlowMinCost_Cost`, `pgr_edgeDisjointPaths`, `pgr_maxCardinalityMatch`, `pgr_maxWeightedMatch`, `pgr_chinesePostman`, `pgr_chinesePostmanCost` |
 | Contraction | `pgr_contraction`, `pgr_contractionDeadEnd`, `pgr_contractionLinear`, `pgr_contractionHierarchies` |
 | Utilities | `pgr_extractVertices`, `pgr_findCloseEdges` |
 

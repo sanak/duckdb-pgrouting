@@ -24,19 +24,23 @@ Current state: the extension registers `pgr_dijkstra`, `pgr_dijkstraCost`, `pgr_
 `pgr_articulationPoints`, `pgr_bridges`, `pgr_makeConnected`, `pgr_sequentialVertexColoring`,
 `pgr_bipartite`, `pgr_edgeColoring`, `pgr_cuthillMckeeOrdering`, `pgr_kingOrdering`,
 `pgr_sloanOrdering`, `pgr_topologicalSort`, `pgr_johnson`, `pgr_floydWarshall`,
-`pgr_betweennessCentrality`, `pgr_bandwidth`, `pgr_isPlanar`, `pgr_lineGraph`, `pgr_lineGraphFull`,
-`pgr_transitiveClosure`, `pgr_lengauerTarjanDominatorTree`, `pgr_hawickCircuits`, `pgr_stoerWagner`,
-`pgr_maxFlow`, `pgr_pushRelabel`, `pgr_boykovKolmogorov`, `pgr_edmondsKarp`, `pgr_maxFlowMinCost`,
-`pgr_maxFlowMinCost_Cost`, `pgr_edgeDisjointPaths`, `pgr_maxCardinalityMatch`, `pgr_chinesePostman`,
+`pgr_betweennessCentrality`, `pgr_bandwidth`, `pgr_coreNumbers`, `pgr_isPlanar`,
+`pgr_makeBiconnectedPlanar`, `pgr_planarFaces`, `pgr_lineGraph`, `pgr_lineGraphFull`,
+`pgr_transitiveClosure`, `pgr_lengauerTarjanDominatorTree`, `pgr_hawickCircuits`,
+`pgr_hawickUniqueCircuits`, `pgr_stoerWagner`, `pgr_maxFlow`, `pgr_pushRelabel`,
+`pgr_boykovKolmogorov`, `pgr_edmondsKarp`, `pgr_maxFlowMinCost`, `pgr_maxFlowMinCost_Cost`,
+`pgr_edgeDisjointPaths`, `pgr_maxCardinalityMatch`, `pgr_maxWeightedMatch`, `pgr_chinesePostman`,
 `pgr_chinesePostmanCost`, `pgr_contraction`, `pgr_contractionDeadEnd`, `pgr_contractionLinear`,
 `pgr_contractionHierarchies`, `pgr_extractVertices`, `pgr_findCloseEdges` and `pgr_degree` —
-pgRouting's two hundred and thirty-two corresponding signatures, each registered once per number of
-its defaulted parameters passed positionally — and `pgr_version()`. The `pgr_dijkstra` and
-`pgr_withPoints` families call pgRouting's unified `do_shortestPath` driver; with points given,
-DuckDB also materializes the two edge queries that driver derives from the edge and points SQL. The
-other sixty-one families call their own per-family `pgr_do_*` drivers, or upstream's unified
-`do_ordering`, `do_allpairs` and `do_metrics`, through one adapter on the pg_compat side; the two A*
-families also read each edge's end-point coordinates (`x1`, `y1`, `x2`, `y2`), and
+pgRouting's two hundred and forty corresponding signatures, each registered once per number of its
+defaulted parameters passed positionally — and `pgr_version()`. Most of them run on one of
+pgRouting's unified drivers, each serving several functions and told apart by upstream's `enum
+Which` (`c_common/enums.h`): `do_shortestPath`, `do_shortestPathWithPoints`, `do_astar`,
+`do_spanningTree`, `do_maxFlow`, `do_coloring`, `do_ordering`, `do_allpairs` and `do_metrics`. The
+rest still have a per-family `pgr_do_*` driver of their own. All are called through one adapter on
+the pg_compat side, where a `DriverKind` names the algorithm whichever driver serves it. With points
+given, DuckDB also materializes the two edge queries upstream derives from the edge and points SQL.
+The two A* families also read each edge's end-point coordinates (`x1`, `y1`, `x2`, `y2`), and
 `pgr_withPointsDD` reads the same two derived edge queries as `pgr_withPoints`. So do
 `pgr_withPointsKSP`, `pgr_withPointsVia`, `pgr_trsp_withPoints` and `pgr_trspVia_withPoints`. The
 K-shortest-path families (`pgr_ksp`, `pgr_withPointsKSP`) number their paths with a `path_id` that
@@ -56,27 +60,28 @@ graph-analysis functions (components, coloring, ordering, all pairs, betweenness
 drivers fill three generic result shapes named after the upstream structs' fields (`IDS`,
 `ID_VALUE`, `TRIPLES`), and each public overload renames the columns it returns with a fixed select
 list (`Projection::COLUMNS`, `src/functions/function_spec.hpp`), as upstream's SQL wrapper selects
-from its internal function. Two upstream crashes on degenerate graphs are answered with no rows by
-the adapter instead (`src/pg_compat/src/drivers_graph.cpp`, `drivers_unified.cpp`). The structural
-functions (line graphs, transitive closure, dominator tree, circuits, minimum cut, planarity) are
-called from `src/pg_compat/src/drivers_analysis.cpp` and return their C entries' own columns;
-`pgr_transitiveClosure`'s rows own a `BIGINT[]` each. `pgr_bandwidth` and `pgr_isPlanar` return one
-value: a one-row table function, and a scalar macro of the same name over it (a spec row's
-`scalar_column`). The flow functions are called from `src/pg_compat/src/drivers_flow.cpp`: max flow
-and minimum-cost flow fill a `FLOW` shape (`Flow_t`), edge-disjoint paths reuse `KSP`, matching
-`IDS` and the Chinese Postman `PATH`; `pgr_maxFlow`, `pgr_maxFlowMinCost_Cost` and
-`pgr_chinesePostmanCost` return one value like `pgr_bandwidth`. The adapter answers a Chinese
-Postman start vertex that upstream crashes on with no rows. The contraction functions are called
-from `src/pg_compat/src/drivers_contraction.cpp` and fill two shapes whose rows own a `BIGINT[]`
-each (`CONTRACTED`, and `CONTRACTION_HIERARCHIES` with `metric` and `vertex_order`); their defaulted
-`methods` and `forbidden` arrays travel in the input row's id-list slots (a list-typed
-`OptionalParam`), and `pgr_contractionDeadEnd` / `pgr_contractionLinear` fix `methods`.
-`pgr_extractVertices`, `pgr_findCloseEdges` and `pgr_degree`, which upstream writes in PL/pgSQL, are
-reimplemented as bind_replace functions. Each binds the caller's edge query, picks one of upstream's
-modes, and rewrites the call into a fixed DuckDB query (`src/functions/sql_template.cpp`). The
-geometry work of the first two calls duckdb-spatial's `ST_*` functions at run time. Every public
-function carries a catalog description and an example (`duckdb_functions().description` /
-`.examples`), registered from `src/functions/function_docs.cpp`.
+from its internal function. Upstream crashes, or undefined behaviour, on degenerate graphs are
+answered with no rows by the adapter instead (`src/pg_compat/src/drivers_graph.cpp`,
+`drivers_unified.cpp`). The structural functions (line graphs, transitive closure, dominator tree,
+circuits, minimum cut, planarity) are called from `src/pg_compat/src/drivers_analysis.cpp` and
+return their C entries' own columns; `pgr_transitiveClosure`'s rows own a `BIGINT[]` each. The
+circuit rows are numbered by this extension (`path_id`, `depth`, `pred`), and a start vertex of 0
+means no start vertex. `pgr_bandwidth` and `pgr_isPlanar` return one value: a one-row table
+function, and a scalar macro of the same name over it (a spec row's `scalar_column`). The flow
+functions are called from `src/pg_compat/src/drivers_flow.cpp`: max flow and minimum-cost flow fill
+a `FLOW` shape (`Flow_t`), edge-disjoint paths reuse `KSP`, matching `IDS` and the Chinese Postman
+`PATH`; `pgr_maxFlow`, `pgr_maxFlowMinCost_Cost` and `pgr_chinesePostmanCost` return one value like
+`pgr_bandwidth`. The adapter answers a Chinese Postman start vertex that upstream crashes on with no
+rows. The contraction functions are called from `src/pg_compat/src/drivers_contraction.cpp` and fill
+two shapes whose rows own a `BIGINT[]` each (`CONTRACTED`, and `CONTRACTION_HIERARCHIES` with
+`metric` and `vertex_order`); their defaulted `methods` and `forbidden` arrays travel in the input
+row's id-list slots (a list-typed `OptionalParam`), and `pgr_contractionDeadEnd` /
+`pgr_contractionLinear` fix `methods`. `pgr_extractVertices`, `pgr_findCloseEdges` and `pgr_degree`,
+which upstream writes in PL/pgSQL, are reimplemented as bind_replace functions. Each binds the
+caller's edge query, picks one of upstream's modes, and rewrites the call into a fixed DuckDB query
+(`src/functions/sql_template.cpp`). The geometry work of the first two calls duckdb-spatial's `ST_*`
+functions at run time. Every public function carries a catalog description and an example
+(`duckdb_functions().description` / `.examples`), registered from `src/functions/function_docs.cpp`.
 
 ## Layout
 
@@ -94,7 +99,7 @@ function carries a catalog description and an example (`duckdb_functions().descr
   a macro and DuckDB has an enumerator of that name, so the two must never meet in one
   translation unit. `src/include/pgrouting/input_access.hpp` is the seam between the two worlds
   and includes neither. `src/pg_compat/src/family_drivers.cpp` and the `drivers_*.cpp` files it
-  dispatches to are the translation units that call pgRouting's per-family drivers, whose headers
+  dispatches to are the translation units that call pgRouting's drivers, some of whose headers
   include `postgres.h`; the DuckDB side reaches them through
   `src/include/pgrouting/family_drivers.hpp`, which, like `driver_request.hpp` and
   `driver_kind.hpp`, includes neither world.
@@ -341,9 +346,11 @@ deploys it to GitHub Pages from `main` — on pushes and by hand after a Release
   `src/functions/function_spec.hpp`), in upstream's declaration order. A defaulted array
   (`INTEGER_LIST`, `BIGINT_LIST`) names an id-list slot of the input row instead of a request
   parameter.
-- A pgRouting family is added as data: its upstream driver file in `cmake/pgrouting_sources.cmake`,
-  a `DRIVERS` row (`src/include/pgrouting/driver_kind.hpp`), a case in one
-  `src/pg_compat/src/drivers_*.cpp`, any new request field with its row in
+- A pgRouting family is added as data: its upstream source files in
+  `cmake/pgrouting_sources.cmake`, a `DRIVERS` row (`src/include/pgrouting/driver_kind.hpp`), a case
+  in one `src/pg_compat/src/drivers_*.cpp` that calls its driver (for a unified driver, with the
+  `Which` value and the constants its C entry and `*_process.cpp` file pass; a parameter check made in
+  the process file becomes a `RequestCheck`), any new request field with its row in
   `src/exec/request_params.cpp`, and a `*_specs.cpp` table listed in `spec_functions.cpp`. A new
   `*_specs.cpp` file (and any new `drivers_*.cpp` file) also needs its own
   `DUCKDB_PGROUTING_SOURCES` entry in `CMakeLists.txt` and an `extern` declaration in

@@ -20,6 +20,8 @@ may notice when you move a query from PostgreSQL to DuckDB.
 - **One-value functions work both ways.** `pgr_bandwidth`, `pgr_isPlanar`, `pgr_maxFlow`,
   `pgr_maxFlowMinCost_Cost` and `pgr_chinesePostmanCost` return a single value. Both
   `SELECT pgr_isPlanar('…')` and `SELECT * FROM pgr_isPlanar('…')` work.
+- **`pgr_hawickUniqueCircuits`' start vertex is named `start_vid`.** pgRouting leaves that parameter
+  unnamed.
 
 ## Results that can vary
 
@@ -37,17 +39,19 @@ Every answer is valid for its problem. Shortest paths are always equally short, 
 | `pgr_ksp`, `pgr_withPointsKSP`, `pgr_turnRestrictedPath` with `heap_paths := true` | which extra candidate paths are returned, and their costs | |
 | `pgr_kruskal*`, `pgr_prim*` | which of several minimum spanning forests is returned († for `pgr_kruskal*`) | the total cost |
 | `pgr_TSP`, `pgr_TSPeuclidean` | the tour and its total cost, since both are approximations | the tour is valid |
-| `pgr_makeConnected`, `pgr_sequentialVertexColoring`, `pgr_bipartite`, `pgr_edgeColoring`, `pgr_topologicalSort` | which valid answer is returned | |
+| `pgr_makeConnected`, `pgr_sequentialVertexColoring`, `pgr_bipartite`, `pgr_edgeColoring`, `pgr_topologicalSort`, `pgr_makeBiconnectedPlanar` | which valid answer is returned | |
 | `pgr_cuthillMckeeOrdering`, `pgr_kingOrdering`, `pgr_sloanOrdering` | which valid ordering is returned (†) | |
 | `pgr_lineGraph` | the orientation and order of the rows | |
 | `pgr_lineGraphFull` | the negative ids it hands out | |
 | `pgr_transitiveClosure` | the order inside each list | |
-| `pgr_hawickCircuits` | where each circuit starts | |
+| `pgr_hawickCircuits`, `pgr_hawickUniqueCircuits` | the numbering and, without a start vertex, where each circuit starts | which circuits are found |
+| `pgr_planarFaces` | the faces, their numbering and `side` | how many faces |
 | `pgr_stoerWagner` | which of several equally cheap cuts is returned | the cut's cost |
 | `pgr_lengauerTarjanDominatorTree` | `seq` and `idom` | |
 | `pgr_pushRelabel`, `pgr_boykovKolmogorov`, `pgr_edmondsKarp`, `pgr_maxFlowMinCost` | which edges carry the flow | the flow's value and cost |
 | `pgr_edgeDisjointPaths` | which paths are returned | how many |
 | `pgr_maxCardinalityMatch` | which edges are matched (†) | how many |
+| `pgr_maxWeightedMatch` | which edges are matched | their total cost |
 | `pgr_chinesePostman` | where the tour starts: the first edge row's source | the tour's cost |
 | `pgr_contraction`, `pgr_contractionDeadEnd`, `pgr_contractionLinear` | shortcut ids, their direction in an undirected graph, and which vertex a contracted tree collapses onto | shortest distances between the remaining vertices |
 | `pgr_contractionHierarchies` | `metric`, `vertex_order` and the shortcuts | shortest distances |
@@ -66,11 +70,18 @@ macOS, Windows and Wasm.
   twice. Upstream groups identical points into one `cap`. Rows come in input-point order, then by
   distance.
 
-These two may look like bugs of this extension, but pgRouting behaves the same way:
+These may look like bugs of this extension, but pgRouting behaves the same way:
 
 - **`pgr_edgeDisjointPaths` with many sources and one target** swaps `start_vid` and `end_vid`:
   `start_vid` shows the target, and `end_vid` the source.
 - **`pgr_lengauerTarjanDominatorTree`'s `idom`** is the `seq` of the dominator's row, not a vertex id.
+- **`pgr_edgeColoring` lists an edge twice** when its `cost` and `reverse_cost` are both usable and
+  differ. For such edges, and for parallel edges, the colors can be wrong: two edges that share a
+  vertex may have the same one. Give each pair of vertices one edge, with only a `cost`.
+- **`pgr_planarFaces` may report the same `side` for both faces of an edge.** The faces are right.
+- **`pgr_dagShortestPath` uses a two-way edge only from `source` to `target`.**
+- **An empty array of end vertices** asks for every pair of the start vertices in the shortest-path
+  functions, and an empty array of roots for the whole forest in `pgr_kruskal*` and `pgr_prim*`.
 
 ## Geometry functions
 

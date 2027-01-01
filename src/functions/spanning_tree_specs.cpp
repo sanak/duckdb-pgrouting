@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 // The overload table of sql/spanningTree/*.sql (pgr_randomSpanTree is not a public function in
-// pgRouting 4.0). Every wrapper calls _pgr_kruskalv4 or _pgr_primv4 (edges, roots, suffix,
+// pgRouting 4.1). Every wrapper calls _pgr_kruskalv4 or _pgr_primv4 (edges, roots, suffix,
 // max_depth, distance). The suffix picks the answer; a form passes -1 for the bound it does not
 // use, which neither the driver nor the request check reads for that suffix, so here that bound
 // keeps the request's default.

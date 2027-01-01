@@ -580,8 +580,8 @@ unique_ptr<TableRef> SpecBindReplace(ClientContext &context, TableFunctionBindIn
 				ends_expr = Named(IdListCast(input.inputs[i]), "ends");
 				break;
 			case duckdb_pgrouting::ArgKind::VIDS:
-				// One array as both starts and ends: the per-family drivers only read the arrays when
-				// both are given, and pair every start with every end; a vertex paired with itself
+				// One array as both starts and ends: the drivers that are not unified only read the
+				// arrays when both are given, and every driver pairs every start with every end; a vertex paired with itself
 				// yields no row.
 				starts_expr = Named(IdListCast(input.inputs[i]), "starts");
 				ends_expr = Named(IdListCast(input.inputs[i]), "ends");

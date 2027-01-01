@@ -85,7 +85,8 @@ decision rather than an oversight.
   calling it. `pgr_makeBiconnectedPlanar` and `pgr_maxWeightedMatch` take the address of the first
   element of an empty vector when no row of the edge query is usable, which is undefined behaviour;
   the adapter answers those graphs with no rows as well (`NoUsableEdge`,
-  `src/pg_compat/src/driver_groups.hpp`). All of these are candidates to report upstream. `sloan_ordering` also touches one element past the end of its degree-indexed bit vector
+  `src/pg_compat/src/driver_groups.hpp`). All of these are candidates to report upstream.
+  `sloan_ordering` also touches one element past the end of its degree-indexed bit vector
   (`shrink_trace[maximum_degree]`) on ordinary graphs, which stays inside the allocated storage
   unless the maximum degree is a multiple of 64.
 - **The graph-analysis functions keep upstream's answers on degenerate and doubled edges.** An
@@ -95,10 +96,11 @@ decision rather than an oversight.
   example, files the next edge with it), and `pgr_bridges` misses a bridge whose end carries a
   self-loop. `pgr_biconnectedComponents` also files a self-loop under the first real component: over
   `(1,1,1,1,1),(2,2,3,1,1)` (edge 1 a self-loop on vertex 1, edge 2 from 2 to 3) it answers
-  `(1,1,1) (2,1,2)`. `pgr_makeConnected` over a graph with no usable edge raises the C++ standard library's
-  vector-length error, worded differently on each platform; `pgr_johnson`, `pgr_floydWarshall` and
-  `pgr_betweennessCentrality` raise `No result generated, report this error` when there is no pair.
-  `pgr_sloanOrdering` orders only one connected part and repeats the smallest vertex id in the
+  `(1,1,1) (2,1,2)`. `pgr_edgeColoring` lists such an edge twice as well, and since
+  4.1.0 it also lists self-loops and parallel edges, which 4.0.3 left out: Boost's `edge_coloring` is
+  for graphs without parallel edges, and with them two edges that share a vertex can get one color. On
+  60 random graphs of 12 edges with unequal costs, every answer of 4.1.0 had such a clash and none of
+  4.0.3's had. A candidate to report upstream. `pgr_sloanOrdering` orders only one connected part and repeats the smallest vertex id in the
   remaining positions (upstream's own pgTAP test marks it TODO).
 - **The structural graph functions keep upstream's answers.** `pgr_lengauerTarjanDominatorTree`'s
   `idom` is the dominator's vertex index + 1 — the `seq` of the dominator's own row — rather than a
@@ -106,13 +108,18 @@ decision rather than an oversight.
   the first edge between its two vertices with the same cost, so a bundle of equal parallel edges is
   reported as one id repeated; it raises Boost's `the input graph must have at least two vertices.`
   on a graph of fewer than two vertices, and returns nothing, silently, for a disconnected one.
-  `pgr_hawickCircuits` reports a directed self-loop as a circuit and, among parallel edges, only the
-  first one read. `pgr_transitiveClosure` lists a vertex twice in its own list for a two-way
+  `pgr_hawickCircuits` reports a directed self-loop as a circuit and, among parallel edges, one circuit
+  for every combination of them, so their number multiplies. `pgr_planarFaces` takes `side` from the
+  direction in which Boost's embedding holds an edge (`FaceVisitor`, `src/planar/planarFaces.cpp`),
+  which can be the same on both of the edge's visits: over the sample graph, read in id order, edges 8 and 9
+  are then listed twice with side 2, where its documentation promises sides 1 and 2. A candidate to report
+  upstream. `pgr_transitiveClosure` lists a vertex twice in its own list for a two-way
   self-loop. `pgr_bandwidth` raises `No edges found` for an empty edge query, where
   `pgr_isPlanar` answers false. `pgr_lineGraph` drops the line graph's self-loops when undirected
   and keeps them when directed.
-- **The line graphs, the closure lists, the circuits, the dominator tree's numbering and
-  `pgr_stoerWagner`'s tied cuts depend on the edge order.** Each follows the order the vertices or
+- **The line graphs, the closure lists, the circuits' numbering, the planar faces, the pairs of
+  `pgr_makeBiconnectedPlanar`, the dominator tree's numbering and `pgr_stoerWagner`'s tied cuts depend
+  on the edge order.** Each follows the order the vertices or
   edges enter the graph (see `docs/DIFFERENCES.md`); the tests assert the order-free facts
   wherever the answer is not forced.
 - **The flow functions keep upstream's answers.** `pgr_edgeDisjointPaths` with many sources and
@@ -168,7 +175,9 @@ decision rather than an oversight.
   `pgr_bridges` runs one connected-components pass per candidate edge, so its time grows with about
   the square of the edge count, and `pgr_johnson` / `pgr_floydWarshall` allocate their
   vertices-squared matrix before polling. PostgreSQL runs the same code. `pgr_bandwidth`,
-  `pgr_isPlanar`, `pgr_lengauerTarjanDominatorTree` and `pgr_hawickCircuits` poll once as well;
+  `pgr_isPlanar`, `pgr_lengauerTarjanDominatorTree`, `pgr_hawickCircuits`, `pgr_hawickUniqueCircuits`,
+  `pgr_coreNumbers` and `pgr_maxWeightedMatch` poll once as well, and `pgr_makeBiconnectedPlanar` and
+  `pgr_planarFaces` only between their Boost calls;
   `pgr_lineGraph`, `pgr_lineGraphFull`, `pgr_transitiveClosure` and `pgr_stoerWagner` never do.
   `pgr_hawickCircuits` lists every elementary circuit, whose number can grow exponentially with the
   graph, and `pgr_transitiveClosure` holds up to vertices-squared ids. `pgr_pushRelabel`,
@@ -192,11 +201,15 @@ decision rather than an oversight.
   Which thread runs the function — a worker, or the calling thread with its larger stack — is not
   fixed, so the same query may crash only sometimes. The tests keep re-routed paths below 1000
   edges. Fixing it would mean changing upstream's recursion.
-- **`pgr_ksp` with a negative `K` returns no rows instead of an error.** Upstream's C entry
-  (`src/ksp/ksp.c`) returns before calling its driver when `K < 0`, under a "TODO return error
-  message" comment, while `pgr_withPointsKSP` raises `Invalid value of 'K'` for the same input.
-  This extension reproduces both answers (`RequestCheck::KSP_K` and `WITH_POINTS_KSP` in
-  `src/include/pgrouting/driver_kind.hpp`); follow upstream if it turns the first into an error.
+- **An empty array argument is read the way upstream's unified drivers read it.** With starts but no
+  ends the shortest-path drivers pair every start with every other start (`get_combinations`,
+  `src/cpp_common/combinations.cpp`), as the cost-matrix functions rely on, so
+  `pgr_bellmanFord(edges, [6, 10], [])` answers both pairs; the max-flow driver does the same and then
+  refuses them with `A source found as sink`. Without roots the kruskal and prim families answer for
+  the whole forest. Before 4.1.0 these calls returned nothing or raised `No elements found`.
+- **`pgr_dagShortestPath` reads an edge usable both ways as source to target only**
+  (`add_no_edge_cycle`, `include/cpp_common/base_graph.hpp`, since 4.1.0), where 4.0.3 raised
+  `The graph must be a DAG.` A longer cycle still raises it.
 - **`pgr_aStar` / `pgr_aStarCost` / `pgr_aStarCostMatrix` can return a dearer-than-optimal cost when
   a source has several targets.** `distance_heuristic::operator()` in
   `include/astar/astar.hpp` minimizes over the still-open goals but erases a goal from that set as
@@ -216,8 +229,8 @@ decision rather than an oversight.
   `pgr_dijkstra` answers 5. `pgr_bdAstar` does the same with a heuristic that is always 0, so the
   heuristic is not the cause. `found()` also moves the meeting vertex to a later one of equal cost
   (`>=`), so a zero-cost edge can add a detour: `(1,1,3,3,-1),(2,2,3,3,0)`, undirected, from 1 to 3
-  passes `1, 3, 2, 3`, at the right total cost. The code is the same in 4.0.2 and 4.0.3; it is not
-  fixed here because upstream files are never modified. A candidate to report upstream.
+  passes `1, 3, 2, 3`, at the right total cost. The search is the same from 4.0.2 to 4.1.0, and
+  both examples still answer so; it is not fixed here because upstream files are never modified. A candidate to report upstream.
 - **Driver allocations are not counted by `memory_limit`.** pgRouting's drivers build their graphs
   and results with `new` and `malloc`, which DuckDB's buffer manager never sees, so a query's
   routing work can exceed `memory_limit` (and, in Wasm, press against the 4 GB address space)
@@ -304,10 +317,8 @@ Each of these would be a change no test could observe, so none of them is made:
   file either**, for the same reason: q2 passes a scalar subquery and is skipped in
   `test/pgrouting_skip.json`, and q3, which nests the same subquery inside `pgr_TSP`'s matrix
   query, is skipped too. `test/sql/astar.test` and `test/sql/bd_astar.test` pin both q2 results.
-- **`driving_distance/dijksraDD-issue729.pg` and `spanningTree/randomSpanTree.pg` produce no
-  generated test file.** The first is a regression script with no named blocks; the second
-  documents `pgr_randomSpanTree`, which pgRouting 4.0 does not publish (it is absent from
-  `sql/sigs/pgrouting--4.0.sig`).
+- **`driving_distance/dijksraDD-issue729.pg` produces no generated test file.** It is a regression
+  script with no named blocks.
 - **A depth- or distance-limited `pgr_kruskalBFS`/`kruskalDFS`/`kruskalDD`/`primBFS`/`primDFS`/
   `primDD` generated block asserts only the tree structure, not which vertices are reached.**
   Its spanning-forest invariant (each root's single depth-0 row, no repeated node, every other
@@ -342,13 +353,15 @@ Each of these would be a change no test could observe, so none of them is made:
   read tables or rows that earlier, result-less blocks create. `test/sql/components.test`,
   `coloring.test` and `ordering.test` cover the same inputs with this build's answers and their
   validity. The three bandwidth orderings' pages are asserted through the ordering invariant only.
-- **`circuits/hawickCircuits.pg` and `dominator/lengauerTarjanDominatorTree.pg` produce no
-  generated test file**, and several blocks of `lineGraph/*.pg`, `metrics/bandwidth.pg`,
-  `metrics/degree.pg` and `planar/isPlanar.pg` are skipped (see `test/pgrouting_skip.json`).
-  hawickCircuits' and the dominator tree's transcripts come from the sample table's physical order,
+- **`circuits/hawickCircuits.pg`, `circuits/hawickUniqueCircuits.pg`, `planar/makeBiconnectedPlanar.pg`,
+  `max_flow/maxWeightedMatch.pg` and `dominator/lengauerTarjanDominatorTree.pg` produce no generated
+  test file**, and several blocks of `lineGraph/*.pg`, `metrics/bandwidth.pg`,
+  `metrics/degree.pg`, `planar/isPlanar.pg` and `planar/planarFaces.pg` are skipped (see `test/pgrouting_skip.json`).
+  The transcripts of the first five come from the sample table's physical order,
   which this build does not reproduce; the others read tables that earlier, result-less blocks
   create, need PostGIS, or have no ORDER BY. `test/sql/hawick_circuits.test`,
-  `dominator_tree.test`, `line_graph.test`, `scalar_functions.test` and `degree.test` cover the
+  `hawick_unique_circuits.test`, `make_biconnected_planar.test`, `max_weighted_match.test`,
+  `planar_faces.test`, `dominator_tree.test`, `line_graph.test`, `scalar_functions.test` and `degree.test` cover the
   same inputs with this build's answers and their order-free facts.
 - **No test crosses a 2048-row output chunk for `pgr_chinesePostman`.** A tour that long recurses
   more than two thousand frames deep, which a macOS worker thread under ASan, or a Wasm build, may

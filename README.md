@@ -17,7 +17,7 @@ unmodified and statically linked; only its PostgreSQL-specific layers are replac
 [Functions](docs/FUNCTIONS.md) ·
 [Differences from pgRouting](docs/DIFFERENCES.md) ·
 [DuckDB-Wasm](docs/WASM.md) ·
-[pgRouting documentation](https://docs.pgrouting.org/4.0/en/)
+[pgRouting documentation](https://docs.pgrouting.org/4.1/en/)
 
 ## Install
 
@@ -67,7 +67,7 @@ SELECT * FROM pgr_dijkstraCost(
 
 ## Functions
 
-Eighty-five pgRouting functions are available: shortest paths (Dijkstra, A*, K shortest paths, turn
+Ninety pgRouting functions are available: shortest paths (Dijkstra, A*, K shortest paths, turn
 restrictions), driving distance, traveling salesperson, spanning trees, components, flow, contraction
 and more. See the [full list](docs/FUNCTIONS.md).
 
