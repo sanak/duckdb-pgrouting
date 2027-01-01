@@ -99,7 +99,7 @@ test('pgr_duck loads and routes in DuckDB-Wasm', async ({ page }) => {
   expect(result.dominator).toEqual([
     { pairs: '1>3,2>0,3>7,4>0,5>0,6>5,7>6,8>7,9>8,10>15,11>7,12>7,13>0,14>0,15>16,16>7,17>7' },
   ]);
-  expect(result.hawick).toEqual([{ n: 94, circuits: 20, total: 74 }]);
+  expect(result.hawick).toEqual([{ n: 94, circuits: 20, total: 74, deepest: 8 }]);
   expect(result.stoerWagner).toEqual([{ mincut: 1 }]);
   expect(result.maxFlow).toEqual([{ flow: 230 }]);
   expect(result.pushRelabel).toEqual([{ net: 230 }]);

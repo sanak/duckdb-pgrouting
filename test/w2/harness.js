@@ -143,7 +143,7 @@ window.runW2 = async function runW2(source, bundleName) {
     );
     out.hawick = await rows(
       query,
-      `SELECT count(*) AS n, count(DISTINCT path_id) AS circuits, sum(cost) AS total FROM pgr_hawickCircuits('${EDGES}')`,
+      `SELECT count(*) AS n, count(DISTINCT path_id) AS circuits, sum(cost) AS total, max(depth) AS deepest FROM pgr_hawickCircuits('${EDGES}')`,
     );
     out.stoerWagner = await rows(
       query,

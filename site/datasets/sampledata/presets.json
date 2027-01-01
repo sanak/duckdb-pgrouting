@@ -573,6 +573,15 @@
       ]
     },
     {
+      "id": "core-numbers",
+      "group": "Metrics",
+      "label": "pgr_coreNumbers",
+      "sql": [
+        "-- How tightly each vertex is knit in: one colour per core number.",
+        "SELECT *, core AS color FROM pgr_coreNumbers('SELECT id, source, target, cost, reverse_cost FROM edges');"
+      ]
+    },
+    {
       "id": "bandwidth",
       "group": "Metrics",
       "label": "pgr_bandwidth",
@@ -663,6 +672,15 @@
       ]
     },
     {
+      "id": "max-weighted-match",
+      "group": "Flow",
+      "label": "pgr_maxWeightedMatch",
+      "sql": [
+        "-- The edges of the greatest total cost with no two sharing a vertex.",
+        "SELECT * FROM pgr_maxWeightedMatch('SELECT id, source, target, cost, reverse_cost FROM edges');"
+      ]
+    },
+    {
       "id": "chinese-postman",
       "group": "Chinese Postman",
       "label": "pgr_chinesePostman",
@@ -721,9 +739,18 @@
       "group": "Graph structure",
       "label": "pgr_hawickCircuits",
       "sql": [
-        "-- Closed walks without a repeated vertex among edges 1 to 4 (a two-way edge out and back counts),",
-        "-- one colour per circuit.",
+        "-- Every closed walk without a repeated vertex among edges 1 to 4 (a two-way edge out and back",
+        "-- counts), one colour per circuit. Each opens with a row of edge -1.",
         "SELECT * FROM pgr_hawickCircuits('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id < 5');"
+      ]
+    },
+    {
+      "id": "hawick-unique-circuits",
+      "group": "Graph structure",
+      "label": "pgr_hawickUniqueCircuits",
+      "sql": [
+        "-- The closed walks among edges 1 to 4 that pass vertex 6, listed from there, one colour per circuit.",
+        "SELECT * FROM pgr_hawickUniqueCircuits('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id < 5', 6);"
       ]
     },
     {
@@ -742,6 +769,26 @@
       "sql": [
         "-- true when the graph has a layout on a flat sheet where no two edges cross: a single value.",
         "SELECT pgr_isPlanar('SELECT id, source, target, cost, reverse_cost FROM edges') AS is_planar;"
+      ]
+    },
+    {
+      "id": "make-biconnected-planar",
+      "group": "Graph structure",
+      "label": "pgr_makeBiconnectedPlanar",
+      "sql": [
+        "-- Vertex pairs to join so that no single vertex can split a part of the graph, which still has a",
+        "-- layout without crossings (table only).",
+        "SELECT * FROM pgr_makeBiconnectedPlanar('SELECT id, source, target, cost, reverse_cost FROM edges');"
+      ]
+    },
+    {
+      "id": "planar-faces",
+      "group": "Graph structure",
+      "label": "pgr_planarFaces",
+      "sql": [
+        "-- The two faces of the square formed by edges 2, 4, 5 and 8, its inside and its outside, edge by",
+        "-- edge (table only).",
+        "SELECT * FROM pgr_planarFaces('SELECT id, source, target, 1 AS cost FROM edges WHERE id IN (2, 4, 5, 8)');"
       ]
     },
     {
