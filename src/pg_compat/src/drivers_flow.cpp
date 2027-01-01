@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 // The flow drivers: maximum flow (pgr_pushRelabel, pgr_boykovKolmogorov, pgr_edmondsKarp,
-// pgr_maxFlow), minimum-cost maximum flow, edge-disjoint paths, maximum cardinality matching and
-// the Chinese Postman. Each case passes exactly the arguments its upstream C entry
+// pgr_maxFlow), minimum-cost maximum flow, edge-disjoint paths and the Chinese Postman. The
+// matchings are in drivers_unified.cpp. Each case passes exactly the arguments its upstream C entry
 // (src/max_flow/*.c, src/chinese/chinesePostman.c) passes.
 
 #include "driver_groups.hpp"
@@ -13,10 +13,9 @@
 #include <unordered_map>
 #include <unordered_set>
 
+#include "c_types/path_rt.h"
 #include "drivers/chinese/chinesePostman_driver.h"
-#include "drivers/max_flow/edge_disjoint_paths_driver.h"
-#include "drivers/max_flow/max_flow_driver.h"
-#include "drivers/max_flow/maximum_cardinality_matching_driver.h"
+#include "drivers/maxFlow_driver.hpp"
 #include "drivers/max_flow/minCostMaxFlow_driver.h"
 #include "pgrouting/input_access.hpp"
 
@@ -97,17 +96,33 @@ bool PostmanStartsOffTheGraph(const DriverRequest &request) {
 	return roots.size() == 1;
 }
 
+// The driver leaves agg_cost at 0: src/max_flow/edge_disjoint_paths.c sums the costs while it emits
+// the rows, starting again after each path's closing row (edge -1).
+void AddAggCosts(Path_rt *rows, std::size_t count) {
+	double agg_cost = 0;
+	for (std::size_t k = 0; rows != nullptr && k < count; k++) {
+		rows[k].agg_cost = agg_cost;
+		agg_cost = rows[k].edge == -1 ? 0 : agg_cost + rows[k].cost;
+	}
+}
+
 } // namespace
 
 bool CallFlowDriver(const DriverRequest &request, const DriverArrays &arrays, DriverCall &call) {
 	const char *edges = request.edges_sql.c_str();
 	const char *combinations = CombinationsOrNull(request);
 	switch (request.driver) {
-	case DriverKind::MAX_FLOW:
-		// only_cost stands for upstream's only_flow: pgr_maxFlow's single row carries the total.
-		pgr_do_max_flow(edges, combinations, arrays.starts, arrays.ends, request.algorithm, request.only_cost,
-		                &call.flow_rows, &call.count, &call.log, &call.notice, &call.err);
+	case DriverKind::MAX_FLOW: {
+		// src/max_flow/max_flow.c: MAXFLOW is the total alone, and the algorithm's number is the offset
+		// of its own Which value. only_cost stands for upstream's only_flow.
+		const int offset = request.only_cost ? 0 : request.algorithm;
+		DriverStreams streams;
+		pgrouting::drivers::do_maxFlow(request.edges_sql, request.combinations_sql, arrays.starts, arrays.ends,
+		                               static_cast<Which>(static_cast<int>(MAXFLOW) + offset), call.flow_rows,
+		                               call.count, streams.log, streams.notice, streams.err);
+		streams.Store(call);
 		return true;
+	}
 	case DriverKind::MIN_COST_MAX_FLOW:
 		pgr_do_minCostMaxFlow(edges, combinations, arrays.starts, arrays.ends, request.only_cost, &call.flow_rows,
 		                      &call.count, &call.log, &call.notice, &call.err);
@@ -116,12 +131,8 @@ bool CallFlowDriver(const DriverRequest &request, const DriverArrays &arrays, Dr
 		// Each path ends with a row of edge -1. src/max_flow/edge_disjoint_paths.c numbers the rows as
 		// the K-shortest-path C entries do (EmitKsp), except that it restarts path_seq only after edge
 		// -1, which differs only for negative edge ids of the caller's own.
-		pgr_do_edge_disjoint_paths(edges, combinations, arrays.starts, arrays.ends, request.directed,
-		                           &call.path_rows, &call.count, &call.log, &call.notice, &call.err);
-		return true;
-	case DriverKind::MAX_CARDINALITY_MATCH:
-		// v4.0 has no directed: the graph is undirected, and the rows are the matched edge ids, sorted.
-		pgr_do_maximum_cardinality_matching(edges, &call.id_rows, &call.count, &call.log, &call.notice, &call.err);
+		RunShortestPath(request, arrays, EDGEDISJOINT, call);
+		AddAggCosts(call.path_rows, call.count);
 		return true;
 	case DriverKind::CHINESE_POSTMAN:
 		if (PostmanStartsOffTheGraph(request)) {

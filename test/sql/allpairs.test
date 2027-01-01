@@ -102,15 +102,15 @@ SELECT
 ----
 0	0
 
-statement error
-SELECT * FROM pgr_johnson('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id < 0');
+query I
+SELECT count(*) FROM pgr_johnson('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id < 0');
 ----
-No edges found
+0
 
-statement error
-SELECT * FROM pgr_floydWarshall('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id < 0');
+query I
+SELECT count(*) FROM pgr_floydWarshall('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id < 0');
 ----
-No edges found
+0
 
 # More than one 2048-row output chunk: a two-way path of 50 vertices has 2450 ordered pairs.
 statement ok

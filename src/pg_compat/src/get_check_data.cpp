@@ -28,15 +28,15 @@ namespace {
 bool Accepts(expectType expected, duckdb_pgrouting::ColumnClass actual) {
 	using duckdb_pgrouting::ColumnClass;
 	switch (expected) {
-	case ANY_INTEGER:
+	case expectType::ANY_INTEGER:
 		return actual == ColumnClass::INTEGER;
-	case ANY_NUMERICAL:
+	case expectType::ANY_NUMERICAL:
 		return actual == ColumnClass::INTEGER || actual == ColumnClass::NUMERIC;
-	case TEXT:
+	case expectType::TEXT:
 		return actual == ColumnClass::TEXT;
-	case CHAR1:
+	case expectType::CHAR1:
 		return actual == ColumnClass::CHAR1 || actual == ColumnClass::TEXT;
-	case ANY_INTEGER_ARRAY:
+	case expectType::ANY_INTEGER_ARRAY:
 		return actual == ColumnClass::INTEGER_ARRAY;
 	}
 	return false;
@@ -44,15 +44,15 @@ bool Accepts(expectType expected, duckdb_pgrouting::ColumnClass actual) {
 
 const char *ExpectedName(expectType expected) {
 	switch (expected) {
-	case ANY_INTEGER:
+	case expectType::ANY_INTEGER:
 		return "ANY-INTEGER";
-	case ANY_NUMERICAL:
+	case expectType::ANY_NUMERICAL:
 		return "ANY-NUMERICAL";
-	case TEXT:
+	case expectType::TEXT:
 		return "TEXT";
-	case CHAR1:
+	case expectType::CHAR1:
 		return "TEXT";
-	case ANY_INTEGER_ARRAY:
+	case expectType::ANY_INTEGER_ARRAY:
 		return "ANY-INTEGER-ARRAY";
 	}
 	return "UNKNOWN";

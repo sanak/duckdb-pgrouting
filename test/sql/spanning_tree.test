@@ -100,7 +100,7 @@ statement error
 SELECT * FROM pgr_kruskalBFS(e(), 6, -1);
 ----
 Invalid Input Error: Negative value found on 'max_depth'
-HINT: Must be positive
+HINT: Must be non negative
 
 statement error
 SELECT * FROM pgr_primDFS(e(), [6], max_depth := -2);
@@ -111,23 +111,19 @@ statement error
 SELECT * FROM pgr_primDD(e(), 6, -1.0);
 ----
 Invalid Input Error: Negative value found on 'distance'
-HINT: Must be positive
+HINT: Must be non negative
 
 statement error
 SELECT * FROM pgr_kruskalDD(no_edges(), [6], -1);
 ----
 Negative value found on 'distance'
 
-# These families read roots as a non-empty array.
-statement error
-SELECT * FROM pgr_kruskalBFS(e(), []::BIGINT[]);
+# Without roots these families answer for the whole forest, one root to each of its three components.
+query II
+SELECT (SELECT count(DISTINCT start_vid) FROM pgr_kruskalBFS(e(), []::BIGINT[])),
+       (SELECT count(DISTINCT start_vid) FROM pgr_primDD(e(), []::BIGINT[], 3.5));
 ----
-No elements found
-
-statement error
-SELECT * FROM pgr_primDD(e(), []::BIGINT[], 3.5);
-----
-No elements found
+3	3
 
 # No edges. pgr_kruskal's root 0 is dropped; the rooted forms return each root.
 query I

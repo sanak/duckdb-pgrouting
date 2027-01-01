@@ -57,10 +57,10 @@ SELECT vid, round(centrality, 6) FROM pgr_betweennessCentrality(
 6	1
 10	0
 
-statement error
-SELECT * FROM pgr_betweennessCentrality('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id < 0');
+query I
+SELECT count(*) FROM pgr_betweennessCentrality('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id < 0');
 ----
-No edges found
+0
 
 query III
 SELECT (SELECT count(*) FROM pgr_betweennessCentrality(NULL::VARCHAR)),

@@ -109,7 +109,7 @@ SELECT * FROM _pgr_exec(
   driver := 'kruskal', mst_suffix := 'DD', max_depth := -1, distance := -0.5);
 ----
 Invalid Input Error: Negative value found on 'distance'
-HINT: Must be positive
+HINT: Must be non negative
 
 statement error
 SELECT * FROM _pgr_exec(
@@ -118,7 +118,7 @@ SELECT * FROM _pgr_exec(
   driver := 'prim', mst_suffix := 'BFS', max_depth := -1, distance := -1.0);
 ----
 Invalid Input Error: Negative value found on 'max_depth'
-HINT: Must be positive
+HINT: Must be non negative
 
 statement error
 SELECT * FROM _pgr_exec(
@@ -128,33 +128,29 @@ SELECT * FROM _pgr_exec(
 ----
 Negative value found on 'max_depth'
 
-# An unknown suffix reaches the driver, which names its family.
-statement error
-SELECT * FROM _pgr_exec(
+# A suffix other than DD, DFS or BFS is the whole forest, as in upstream's process layer.
+query II
+SELECT (SELECT count(*) FROM _pgr_exec(
   (SELECT edges, [6]::BIGINT[] AS roots FROM tree_common),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges',
-  driver := 'kruskal', mst_suffix := 'XYZ', max_depth := 1, distance := 1.0);
-----
-Unknown Kruskal function
-
-statement error
-SELECT * FROM _pgr_exec(
+  driver := 'kruskal', mst_suffix := 'XYZ', max_depth := 1, distance := 1.0)),
+ (SELECT count(*) FROM _pgr_exec(
   (SELECT edges, [6]::BIGINT[] AS roots FROM tree_common),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges',
-  driver := 'prim', mst_suffix := 'XYZ', max_depth := 1, distance := 1.0);
+  driver := 'prim', mst_suffix := 'XYZ', max_depth := 1, distance := 1.0));
 ----
-Unknown Prim function
+14	14
 
-# These drivers read roots as a non-empty array.
-statement error
-SELECT * FROM _pgr_exec(
+# No roots: the whole forest, one root to each of its three components.
+query I
+SELECT count(DISTINCT start_vid) FROM _pgr_exec(
   (SELECT edges, []::BIGINT[] AS roots FROM tree_common),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges',
   driver := 'kruskal', mst_suffix := 'BFS', max_depth := 3, distance := -1.0);
 ----
-No elements found
+3
 
-# No edges gives each root its depth-0 row (details::get_no_edge_graph_result), and
+# No edges gives each root its depth-0 row (only_root_result), and
 # kruskal's own root 0 none.
 query IIIIIIRR
 SELECT * FROM _pgr_exec(
@@ -222,7 +218,6 @@ SELECT max(depth) <= 2 FROM _pgr_exec(
 ----
 true
 
-# The traversal C entries' check has an empty hint, so the message stands alone.
 statement error
 SELECT * FROM _pgr_exec(
   (SELECT edges, [6]::BIGINT[] AS roots FROM tree_common),
@@ -230,6 +225,7 @@ SELECT * FROM _pgr_exec(
   driver := 'breadth_first_search', directed := true, max_depth := -1);
 ----
 Invalid Input Error: Negative value found on 'max_depth'
+HINT: Must be non negative
 
 statement error
 SELECT * FROM _pgr_exec(
@@ -238,8 +234,9 @@ SELECT * FROM _pgr_exec(
   driver := 'depth_first_search', directed := true, max_depth := -1);
 ----
 Invalid Input Error: Negative value found on 'max_depth'
+HINT: Must be non negative
 
-# BFS reads roots as a set, DFS as a non-empty array.
+# No roots, no rows.
 query I
 SELECT count(*) FROM _pgr_exec(
   (SELECT edges, []::BIGINT[] AS roots FROM tree_common),
@@ -248,13 +245,13 @@ SELECT count(*) FROM _pgr_exec(
 ----
 0
 
-statement error
-SELECT * FROM _pgr_exec(
+query I
+SELECT count(*) FROM _pgr_exec(
   (SELECT edges, []::BIGINT[] AS roots FROM tree_common),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges',
   driver := 'depth_first_search', directed := true, max_depth := 3);
 ----
-No elements found
+0
 
 # An absent root adds nothing beyond, at most, its own depth-0 row.
 query II

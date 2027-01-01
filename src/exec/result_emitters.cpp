@@ -8,7 +8,6 @@
 #include "duckdb/common/vector/flat_vector.hpp"
 #include "duckdb/common/vector/list_vector.hpp"
 
-#include "c_types/circuits_rt.h"
 #include "c_types/contracted_rt.h"
 #include "c_types/contractionHierarchies_rt.h"
 #include "c_types/edge_rt.h"
@@ -57,7 +56,7 @@ void EmitPath(const DriverResult &result, EmitState &state, idx_t n, DataChunk &
 	}
 }
 
-// Upstream's _pgr_connectedComponents emits (call counter + 1, d2.value, d1.id) per pair; so does
+// Upstream's _pgr_connectedComponents emits (call counter + 1, d2, d1) per pair; so does
 // this. The driver has already sorted the pairs by component, then by node.
 void EmitPairs(const DriverResult &result, EmitState &state, idx_t n, DataChunk &output) {
 	const auto *pairs = result.Rows<II_t_rt>();
@@ -67,8 +66,8 @@ void EmitPairs(const DriverResult &result, EmitState &state, idx_t n, DataChunk 
 	for (idx_t i = 0; i < n; i++) {
 		const auto k = state.offset + i;
 		seq[i] = NumericCast<int64_t>(k + 1);
-		component[i] = pairs[k].d2.value;
-		node[i] = pairs[k].d1.id;
+		component[i] = pairs[k].d2;
+		node[i] = pairs[k].d1;
 	}
 }
 
@@ -197,7 +196,7 @@ void EmitIds(const DriverResult &result, EmitState &state, idx_t n, DataChunk &o
 	}
 }
 
-// II_t_rt as (d1.id, d2.value) with a seq from 1: pgr_makeConnected's C entry emits (seq, start_vid,
+// II_t_rt as (d1, d2) with a seq from 1: pgr_makeConnected's C entry emits (seq, start_vid,
 // end_vid) in that order, the coloring C entries (src/coloring/*.c) the pair without a seq, and the
 // dominator tree's C entry (src/dominator/lengauerTarjanDominatorTree.c) emits (seq, vertex, idom) as
 // an INTEGER seq.
@@ -209,8 +208,8 @@ void EmitIdValue(const DriverResult &result, EmitState &state, idx_t n, DataChun
 	for (idx_t i = 0; i < n; i++) {
 		const auto k = state.offset + i;
 		seq[i] = NumericCast<int64_t>(k + 1);
-		id[i] = rows[k].d1.id;
-		value[i] = rows[k].d2.value;
+		id[i] = rows[k].d1;
+		value[i] = rows[k].d2;
 	}
 }
 
@@ -315,32 +314,41 @@ void EmitStoerWagner(const DriverResult &result, EmitState &state, idx_t n, Data
 	}
 }
 
-// src/circuits/hawickCircuits.c numbers the rows from 1 and passes circuits_rt through: the driver
-// numbers the circuits (path_id, from 1) and the rows within each (path_seq, from 0), and closes each
-// circuit with a row of edge -1 back at its start.
+// src/circuits/hawickCircuits.c numbers the rows from 1. A circuit opens with a row of edge -1 at its
+// start: depth 0, pred the vertex itself. Every later row is one deeper, its pred the row before's
+// node, and path_id grows at each opening row after the first. The row before is read from the
+// driver's array, since it may have left in the previous chunk.
 void EmitCircuits(const DriverResult &result, EmitState &state, idx_t n, DataChunk &output) {
-	const auto *rows = result.Rows<circuits_rt>();
+	const auto *rows = result.Rows<Path_rt>();
 	auto seq = FlatVector::ScatterWriter<int32_t>(output.data[0]);
 	auto path_id = FlatVector::ScatterWriter<int32_t>(output.data[1]);
-	auto path_seq = FlatVector::ScatterWriter<int32_t>(output.data[2]);
+	auto depth = FlatVector::ScatterWriter<int32_t>(output.data[2]);
 	auto start_vid = FlatVector::ScatterWriter<int64_t>(output.data[3]);
 	auto end_vid = FlatVector::ScatterWriter<int64_t>(output.data[4]);
-	auto node = FlatVector::ScatterWriter<int64_t>(output.data[5]);
-	auto edge = FlatVector::ScatterWriter<int64_t>(output.data[6]);
-	auto cost = FlatVector::ScatterWriter<double>(output.data[7]);
-	auto agg_cost = FlatVector::ScatterWriter<double>(output.data[8]);
+	auto pred = FlatVector::ScatterWriter<int64_t>(output.data[5]);
+	auto node = FlatVector::ScatterWriter<int64_t>(output.data[6]);
+	auto edge = FlatVector::ScatterWriter<int64_t>(output.data[7]);
+	auto cost = FlatVector::ScatterWriter<double>(output.data[8]);
+	auto agg_cost = FlatVector::ScatterWriter<double>(output.data[9]);
 	for (idx_t i = 0; i < n; i++) {
 		const auto k = state.offset + i;
 		const auto &row = rows[k];
+		const bool opens = k == 0 || row.edge < 0;
+		if (opens) {
+			state.next_path_id += k == 0 ? 0 : 1;
+			state.next_depth = 0;
+		}
 		seq[i] = NumericCast<int32_t>(k + 1);
-		path_id[i] = row.circuit_id;
-		path_seq[i] = row.circuit_path_seq;
-		start_vid[i] = row.start_vid;
-		end_vid[i] = row.end_vid;
+		path_id[i] = NumericCast<int32_t>(state.next_path_id);
+		depth[i] = NumericCast<int32_t>(state.next_depth);
+		start_vid[i] = row.start_id;
+		end_vid[i] = row.end_id;
+		pred[i] = opens ? row.node : rows[k - 1].node;
 		node[i] = row.node;
 		edge[i] = row.edge;
 		cost[i] = row.cost;
 		agg_cost[i] = row.agg_cost;
+		state.next_depth++;
 	}
 }
 
@@ -491,10 +499,11 @@ void ShapeColumns(ResultShape shape, vector<LogicalType> &types, vector<Identifi
 		names = {"seq", "edge", "cost", "mincut"};
 		return;
 	case ResultShape::CIRCUITS:
-		types = {LogicalType::INTEGER, LogicalType::INTEGER, LogicalType::INTEGER,
-		         LogicalType::BIGINT,  LogicalType::BIGINT,  LogicalType::BIGINT,
-		         LogicalType::BIGINT,  LogicalType::DOUBLE,  LogicalType::DOUBLE};
-		names = {"seq", "path_id", "path_seq", "start_vid", "end_vid", "node", "edge", "cost", "agg_cost"};
+		types = {LogicalType::INTEGER, LogicalType::INTEGER, LogicalType::INTEGER, LogicalType::BIGINT,
+		         LogicalType::BIGINT,  LogicalType::BIGINT,  LogicalType::BIGINT,  LogicalType::BIGINT,
+		         LogicalType::DOUBLE,  LogicalType::DOUBLE};
+		names = {"seq",  "path_id", "depth", "start_vid", "end_vid",
+		         "pred", "node",    "edge",  "cost",      "agg_cost"};
 		return;
 	case ResultShape::CONTRACTED:
 		types = {LogicalType::VARCHAR, LogicalType::BIGINT, LogicalType::LIST(LogicalType::BIGINT),

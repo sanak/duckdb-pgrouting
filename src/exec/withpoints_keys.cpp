@@ -4,10 +4,10 @@
 
 namespace duckdb_pgrouting {
 
-// A character-for-character copy of get_new_queries in the anonymous namespace of
-// third_party/pgrouting/src/dijkstra/shortestPath_driver.cpp. do_shortestPath calls that function
-// to build the two SQL strings it then fetches, and it has internal linkage, so it can be neither
-// called nor replaced from here. The strings are only registry keys: the rows behind them are
+// A character-for-character copy of pgrouting::get_new_queries
+// (third_party/pgrouting/src/cpp_common/utilities.cpp). do_shortestPathWithPoints calls that function
+// to build the two SQL strings it then fetches. Its header belongs to the pg_compat side, which the
+// callers in src/exec and src/functions never include, so the template is copied. The strings are only registry keys: the rows behind them are
 // built by DuckDB from an equivalent parsed query (spec_functions.cpp). If upstream
 // changes its template, every withPoints query fails with "no 'edges' input registered for query"
 // naming upstream's new string; docs/UPSTREAM_SYNC.md makes diffing the two a step of every bump.

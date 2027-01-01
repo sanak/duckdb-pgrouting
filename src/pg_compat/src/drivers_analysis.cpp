@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// The per-family drivers of the structural graph-analysis functions: planarity, line graphs,
-// transitive closure, dominator tree, circuits and minimum cut. Each case passes exactly the
+// The drivers of the structural graph-analysis functions: planarity, line graphs, transitive
+// closure, dominator tree, circuits and minimum cut. The circuits come from upstream's unified
+// do_shortestPath, the others from per-family drivers. Each case passes exactly the
 // arguments its upstream C entry (src/planar/isPlanar.c, src/lineGraph/*.c,
 // src/transitiveClosure/transitiveClosure.c, src/dominator/lengauerTarjanDominatorTree.c,
 // src/circuits/hawickCircuits.c, src/mincut/stoerWagner.c) passes.
 
 #include "driver_groups.hpp"
 
-#include "drivers/circuits/hawickCircuits_driver.h"
 #include "drivers/dominator/lengauerTarjanDominatorTree_driver.h"
 #include "drivers/lineGraph/lineGraphFull_driver.h"
 #include "drivers/lineGraph/lineGraph_driver.h"
@@ -18,7 +18,7 @@
 
 namespace duckdb_pgrouting {
 
-bool CallAnalysisDriver(const DriverRequest &request, const DriverArrays &, DriverCall &call) {
+bool CallAnalysisDriver(const DriverRequest &request, const DriverArrays &arrays, DriverCall &call) {
 	const char *edges = request.edges_sql.c_str();
 	switch (request.driver) {
 	case DriverKind::IS_PLANAR: {
@@ -53,7 +53,7 @@ bool CallAnalysisDriver(const DriverRequest &request, const DriverArrays &, Driv
 	case DriverKind::HAWICK_CIRCUITS:
 		// Every elementary circuit is listed, so the answer can grow exponentially with the graph; the
 		// driver polls for cancellation only before it starts.
-		pgr_do_hawickCircuits(edges, &call.circuit_rows, &call.count, &call.log, &call.notice, &call.err);
+		RunShortestPath(request, arrays, HAWICKCIRCUITS, call);
 		return true;
 	default:
 		return false;

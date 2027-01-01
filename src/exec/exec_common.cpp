@@ -3,7 +3,6 @@
 #include "pgrouting/exec_common.hpp"
 
 #include <cstdlib>
-#include <sstream>
 
 #include "duckdb/common/exception.hpp"
 #include "duckdb/main/client_context.hpp"
@@ -11,9 +10,7 @@
 
 #include "c_types/contracted_rt.h"
 #include "c_types/contractionHierarchies_rt.h"
-#include "c_types/path_rt.h"
 #include "c_types/transitiveClosure_rt.h"
-#include "drivers/shortestPath_driver.hpp"
 #include "pgrouting/driver_input.hpp"
 #include "pgrouting/family_drivers.hpp"
 #include "pgrouting/input_registry.hpp"
@@ -25,7 +22,7 @@ DriverResult::~DriverResult() {
 }
 
 DriverResult::DriverResult(DriverResult &&other) noexcept
-    : shape(other.shape), rows(other.rows), count(other.count), is_matrix(other.is_matrix) {
+    : shape(other.shape), rows(other.rows), count(other.count) {
 	other.rows = nullptr;
 	other.count = 0;
 }
@@ -36,7 +33,6 @@ DriverResult &DriverResult::operator=(DriverResult &&other) noexcept {
 		shape = other.shape;
 		rows = other.rows;
 		count = other.count;
-		is_matrix = other.is_matrix;
 		other.rows = nullptr;
 		other.count = 0;
 	}
@@ -122,33 +118,16 @@ DriverResult RunDriver(duckdb::ClientContext &context, InputRegistry &registry, 
 
 	{
 		ScopedRoutingContext scope(context, registry);
-		if (request.driver == DriverKind::SHORTEST_PATH) {
-			std::ostringstream log;
-			std::ostringstream notice;
-			std::ostringstream err;
-			Path_rt *rows = nullptr;
-			do_shortestPath(request.edges_sql, request.points_sql, request.combinations_sql, arrays.starts,
-			                arrays.ends, request.directed, request.only_cost, request.normal, request.n_goals,
-			                request.global, request.driving_side, request.details, request.which, result.is_matrix,
-			                rows, result.count, log, notice, err);
-			result.rows = rows;
-			log_text = log.str();
-			notice_text = notice.str();
-			err_text = err.str();
-		} else {
-			// The families pgRouting has not moved onto do_shortestPath (family_drivers.cpp).
-			// RunFamilyDriver itself checks the driver's rows against InfoOf(request.driver).shape
-			// and reports a mismatch through out.err, handled by the err_text branch below; the
-			// ownership of out.rows passes to `result` here either way, so an error still frees the
-			// malloc'd rows (the err_text branch below resets `result`, whose destructor frees them)
-			// instead of leaking them.
-			auto out = RunFamilyDriver(request, arrays);
-			result.rows = out.rows;
-			result.count = out.count;
-			log_text = std::move(out.log);
-			notice_text = std::move(out.notice);
-			err_text = std::move(out.err);
-		}
+		// RunFamilyDriver itself checks the driver's rows against InfoOf(request.driver).shape and
+		// reports a mismatch through out.err, handled by the err_text branch below; the ownership of
+		// out.rows passes to `result` here either way, so an error still frees the malloc'd rows (the
+		// err_text branch below resets `result`, whose destructor frees them) instead of leaking them.
+		auto out = RunFamilyDriver(request, arrays);
+		result.rows = out.rows;
+		result.count = out.count;
+		log_text = std::move(out.log);
+		notice_text = std::move(out.notice);
+		err_text = std::move(out.err);
 
 		// The drivers catch every exception, so an interrupt only shows up as a flag.
 		if (WasInterrupted()) {
@@ -173,9 +152,7 @@ DriverResult RunDriver(duckdb::ClientContext &context, InputRegistry &registry, 
 		// to_pg_msg throw exactly "Out of memory!", which the driver copies into err verbatim. A
 		// std::bad_alloc raised anywhere inside pgRouting is instead caught by the driver's
 		// catch (std::exception &), whose whole body is `err << except.what();` -- nothing before
-		// it, nothing after it, into the stream this function just created -- so err is exactly
-		// what(). The per-family drivers copy what() into their err message the same way. That
-		// text is spelled by the standard library rather than by pgRouting; it is
+		// it, nothing after it -- so err is exactly what(). That text is spelled by the standard library rather than by pgRouting; it is
 		// "std::bad_alloc" on the libc++ toolchain this was verified against. A standard library
 		// that spells it differently falls through to the InvalidInputException below, which is
 		// where every unrecognised err text already goes and is what this arm used to do.

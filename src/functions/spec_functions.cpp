@@ -478,7 +478,6 @@ unique_ptr<TableRef> SpecBindReplace(ClientContext &context, TableFunctionBindIn
 	request.n_goals = spec.flags.n_goals;
 	request.global = spec.flags.global;
 	request.details = spec.flags.details;
-	request.which = spec.flags.which;
 	request.driver = spec.flags.driver;
 	request.mst_suffix = spec.flags.mst_suffix;
 	request.algorithm = spec.flags.algorithm;

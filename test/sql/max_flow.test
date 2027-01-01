@@ -150,18 +150,12 @@ SELECT (SELECT count(*) FROM pgr_boykovKolmogorov(flow_edges(), 11, 14)),
 ----
 0	0
 
-# An empty target array: the same circulation from push-relabel, nothing from the other two.
-query IIIIII
+# With an empty target array upstream uses the sources as the targets too, as its cost-matrix
+# functions do, and then refuses them.
+statement error
 SELECT * FROM pgr_pushRelabel(flow_edges(), 11, []::BIGINT[]);
 ----
-1	1	5	6	80	0
-2	1	6	5	80	50
-
-query II
-SELECT (SELECT count(*) FROM pgr_boykovKolmogorov(flow_edges(), 11, []::BIGINT[])),
-       (SELECT count(*) FROM pgr_edmondsKarp(flow_edges(), 11, []::BIGINT[]));
-----
-0	0
+A source found as sink
 
 query I
 SELECT count(*) FROM pgr_pushRelabel(flow_edges(), 'SELECT * FROM combinations WHERE source < 0');

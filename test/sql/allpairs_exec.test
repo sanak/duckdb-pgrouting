@@ -136,38 +136,38 @@ WHERE to_vid <> 0;
 ----
 0
 
-# An empty edge query is an error for all three.
-statement error
-SELECT * FROM _pgr_exec((SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges
+# An empty edge query returns nothing, with a notice, for all three.
+query I
+SELECT count(*) FROM _pgr_exec((SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges
   WHERE id < 0) e) AS edges), edges_sql := 'SELECT nothing', driver := 'johnson');
 ----
-No edges found
+0
 
-statement error
-SELECT * FROM _pgr_exec((SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges
+query I
+SELECT count(*) FROM _pgr_exec((SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges
   WHERE id < 0) e) AS edges), edges_sql := 'SELECT nothing', driver := 'floyd_warshall');
 ----
-No edges found
+0
 
-statement error
-SELECT * FROM _pgr_exec((SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges
+query I
+SELECT count(*) FROM _pgr_exec((SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges
   WHERE id < 0) e) AS edges), edges_sql := 'SELECT nothing', driver := 'betweenness_centrality');
 ----
-No edges found
+0
 
-# A graph of one vertex has no pair: upstream's error for the all-pairs functions, while its
-# betweenness is one row of 0.
-statement error
-SELECT * FROM _pgr_exec((SELECT (SELECT list(e) FROM (SELECT 1 AS id, 1 AS source, 1 AS target, 1.0 AS cost) e) AS edges),
+# A graph of one vertex has no pair, so the all-pairs functions return nothing, while its betweenness is
+# one row of 0.
+query I
+SELECT count(*) FROM _pgr_exec((SELECT (SELECT list(e) FROM (SELECT 1 AS id, 1 AS source, 1 AS target, 1.0 AS cost) e) AS edges),
   edges_sql := 'self-loop', driver := 'johnson');
 ----
-No result generated, report this error
+0
 
-statement error
-SELECT * FROM _pgr_exec((SELECT (SELECT list(e) FROM (SELECT 1 AS id, 1 AS source, 1 AS target, 1.0 AS cost) e) AS edges),
+query I
+SELECT count(*) FROM _pgr_exec((SELECT (SELECT list(e) FROM (SELECT 1 AS id, 1 AS source, 1 AS target, 1.0 AS cost) e) AS edges),
   edges_sql := 'self-loop', driver := 'floyd_warshall');
 ----
-No result generated, report this error
+0
 
 query IIR
 SELECT from_vid, to_vid, cost FROM _pgr_exec((SELECT (SELECT list(e) FROM (SELECT 1 AS id, 1 AS source, 1 AS target,

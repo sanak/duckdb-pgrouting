@@ -116,3 +116,10 @@ query I
 SELECT count(*) FROM pgr_edwardMoore(NULL, 'SELECT 6 AS source, 10 AS target');
 ----
 0
+
+# An empty end array asks for every pair among the starts, as upstream's cost-matrix functions do.
+query II
+SELECT start_vid, end_vid FROM pgr_bellmanFord(e(), [6, 10], []::BIGINT[]) WHERE edge = -1 ORDER BY ALL;
+----
+6	10
+10	6

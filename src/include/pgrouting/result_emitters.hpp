@@ -16,7 +16,8 @@ namespace duckdb {
 struct EmitState {
 	idx_t offset = 0;          // rows already emitted
 	int64_t next_path_seq = 1; // PATH, KSP: path_seq of the next row
-	int64_t next_path_id = 1;  // KSP: path_id of the next row
+	int64_t next_path_id = 1;  // KSP: path_id of the next row; CIRCUITS: of the current circuit
+	int64_t next_depth = 0;    // CIRCUITS: depth of the next row, unless it opens a circuit
 };
 
 // The columns of `shape`, in order.

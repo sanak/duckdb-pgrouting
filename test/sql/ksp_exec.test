@@ -92,26 +92,24 @@ FROM _pgr_exec(
 ----
 true
 
-# K = 0 runs the driver and finds nothing.
-query I
+# K <= 0 is the driver's own error, raised before it reads any input: no edge input is registered in
+# the second call, and with a valid K the same call fails on that instead, as the third shows.
+statement error
 SELECT count(*)
 FROM _pgr_exec(
   (SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges) e) AS edges,
           [6]::BIGINT[] AS starts, [17]::BIGINT[] AS ends),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges', driver := 'ksp', k := 0);
 ----
-0
+Invalid value for k
 
-# K < 0: src/ksp/ksp.c returns before calling the driver ("TODO return error message"). With no
-# edge input registered, a driver call would fail, as the k := 1 call below shows; k := -1 never
-# gets that far.
-query I
+statement error
 SELECT count(*)
 FROM _pgr_exec(
   (SELECT NULL AS edges, [6]::BIGINT[] AS starts, [17]::BIGINT[] AS ends),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges', driver := 'ksp', k := -1);
 ----
-0
+Invalid value for k
 
 statement error
 SELECT count(*)

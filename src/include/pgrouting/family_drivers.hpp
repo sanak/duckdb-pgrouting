@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
-// The seam to pgRouting's per-family drivers. Their own headers include postgres.h, so they are
+// The seam to pgRouting's drivers. Some of their headers include postgres.h, so they are all
 // called from the pg_compat side (src/pg_compat/src/family_drivers.cpp and the drivers_*.cpp files
 // it dispatches to); this header includes neither DuckDB nor the compat postgres.h, like
 // input_access.hpp.
@@ -37,8 +37,8 @@ struct DriverOutput {
 	std::string err;
 };
 
-// Runs one per-family driver. request.driver must not be SHORTEST_PATH. An empty combinations_sql
-// means "array form". err is set if the driver's own per-family case does not exist, or if it wrote
+// Runs the driver request.driver names. An empty combinations_sql means "array form". err is set if
+// no drivers_*.cpp file has a case for it, or if it wrote
 // rows that do not match InfoOf(request.driver).shape; the caller (RunDriver) drops such a result.
 DriverOutput RunFamilyDriver(const DriverRequest &request, const DriverArrays &arrays);
 

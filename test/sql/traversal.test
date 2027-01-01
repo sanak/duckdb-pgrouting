@@ -76,27 +76,24 @@ UNION ALL SELECT count(*) FROM pgr_depthFirstSearch(e(), 6, true, 0);
 2
 1
 
-# The check has an empty hint upstream, so the message stands alone.
 statement error
 SELECT * FROM pgr_breadthFirstSearch(e(), 6, max_depth := -1);
 ----
 Invalid Input Error: Negative value found on 'max_depth'
+HINT: Must be non negative
 
 statement error
 SELECT * FROM pgr_depthFirstSearch(no_edges(), [6], true, -1);
 ----
 Invalid Input Error: Negative value found on 'max_depth'
+HINT: Must be non negative
 
-# BFS reads roots as a set, DFS as a non-empty array.
-query I
-SELECT count(*) FROM pgr_breadthFirstSearch(e(), []::BIGINT[]);
+# No roots, no rows.
+query II
+SELECT (SELECT count(*) FROM pgr_breadthFirstSearch(e(), []::BIGINT[])),
+       (SELECT count(*) FROM pgr_depthFirstSearch(e(), []::BIGINT[]));
 ----
-0
-
-statement error
-SELECT * FROM pgr_depthFirstSearch(e(), []::BIGINT[]);
-----
-No elements found
+0	0
 
 # An absent root adds nothing beyond, at most, its own depth-0 row.
 query II

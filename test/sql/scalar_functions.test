@@ -215,13 +215,12 @@ SELECT pgr_maxFlow(edges_sql := 'SELECT * FROM flow_edges', start_vids := 11, en
 ----
 230
 
-# No edges: NULL (no row). Empty arrays or an unreachable target: 0.
-query TII
+# No edges: NULL (no row). An unreachable target: 0.
+query TI
 SELECT pgr_maxFlow('SELECT * FROM flow_edges WHERE id < 0', 11, 12) IS NULL,
-       pgr_maxFlow('SELECT * FROM flow_edges', 11, []::BIGINT[]),
        pgr_maxFlow('SELECT * FROM flow_edges', 11, 14);
 ----
-true	0	0
+true	0
 
 # STRICT: NULL.
 query TT

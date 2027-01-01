@@ -24,7 +24,7 @@ SELECT start_vid, end_vid, agg_cost FROM _pgr_exec(
   (SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges) e) AS edges,
           NULL AS combinations, [6]::BIGINT[] AS starts, [10]::BIGINT[] AS ends),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges', combinations_sql := '',
-  directed := true, only_cost := false, normal := true, n_goals := 0, global := false, which := 0,
+  directed := true, only_cost := false, normal := true, n_goals := 0, global := false,
   driving_side := ' ', details := true, null_input := false,
   driver := 'bd_dijkstra')
 WHERE edge = -1;
@@ -36,7 +36,7 @@ SELECT start_vid, end_vid, agg_cost FROM _pgr_exec(
   (SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges) e) AS edges,
           NULL AS combinations, [6]::BIGINT[] AS starts, [10]::BIGINT[] AS ends),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges', combinations_sql := '',
-  directed := true, only_cost := false, normal := true, n_goals := 0, global := false, which := 0,
+  directed := true, only_cost := false, normal := true, n_goals := 0, global := false,
   driving_side := ' ', details := true, null_input := false,
   driver := 'bellman_ford')
 WHERE edge = -1;
@@ -48,7 +48,7 @@ SELECT start_vid, end_vid, agg_cost FROM _pgr_exec(
   (SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges) e) AS edges,
           NULL AS combinations, [6]::BIGINT[] AS starts, [10]::BIGINT[] AS ends),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges', combinations_sql := '',
-  directed := true, only_cost := false, normal := true, n_goals := 0, global := false, which := 0,
+  directed := true, only_cost := false, normal := true, n_goals := 0, global := false,
   driving_side := ' ', details := true, null_input := false,
   driver := 'edward_moore')
 WHERE edge = -1;
@@ -60,7 +60,7 @@ SELECT start_vid, end_vid, agg_cost FROM _pgr_exec(
   (SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges) e) AS edges,
           NULL AS combinations, [6]::BIGINT[] AS starts, [10]::BIGINT[] AS ends),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges', combinations_sql := '',
-  directed := true, only_cost := false, normal := true, n_goals := 0, global := false, which := 0,
+  directed := true, only_cost := false, normal := true, n_goals := 0, global := false,
   driving_side := ' ', details := true, null_input := false,
   driver := 'binary_bfs')
 WHERE edge = -1;
@@ -74,7 +74,7 @@ SELECT start_vid, end_vid, agg_cost FROM _pgr_exec(
   (SELECT (SELECT list(e) FROM (SELECT id, source, target, cost FROM edges) e) AS edges,
           NULL AS combinations, [5]::BIGINT[] AS starts, [11]::BIGINT[] AS ends),
   edges_sql := 'SELECT id, source, target, cost FROM edges', combinations_sql := '',
-  directed := true, only_cost := false, normal := true, n_goals := 0, global := false, which := 0,
+  directed := true, only_cost := false, normal := true, n_goals := 0, global := false,
   driving_side := ' ', details := true, null_input := false,
   driver := 'dag_shortest_path')
 WHERE edge = -1;
@@ -87,7 +87,7 @@ SELECT start_vid, end_vid, edge, agg_cost FROM _pgr_exec(
   (SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges) e) AS edges,
           NULL AS combinations, [6]::BIGINT[] AS starts, [10]::BIGINT[] AS ends),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges', combinations_sql := '',
-  directed := true, only_cost := true, normal := true, n_goals := 0, global := false, which := 0,
+  directed := true, only_cost := true, normal := true, n_goals := 0, global := false,
   driving_side := ' ', details := true, null_input := false,
   driver := 'bd_dijkstra');
 ----
@@ -99,7 +99,7 @@ SELECT start_vid, end_vid, agg_cost FROM _pgr_exec(
   (SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges) e) AS edges,
           NULL AS combinations, [6]::BIGINT[] AS starts, [10]::BIGINT[] AS ends),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges', combinations_sql := '',
-  directed := false, only_cost := false, normal := true, n_goals := 0, global := false, which := 0,
+  directed := false, only_cost := false, normal := true, n_goals := 0, global := false,
   driving_side := ' ', details := true, null_input := false,
   driver := 'bellman_ford')
 WHERE edge = -1;
@@ -113,7 +113,7 @@ SELECT start_vid, end_vid, agg_cost FROM _pgr_exec(
           (SELECT list(c) FROM (SELECT 6 AS source, 10 AS target) c) AS combinations),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges',
   combinations_sql := 'SELECT 6 AS source, 10 AS target',
-  directed := true, only_cost := false, normal := true, n_goals := 0, global := false, which := 0,
+  directed := true, only_cost := false, normal := true, n_goals := 0, global := false,
   driving_side := ' ', details := true, null_input := false,
   driver := 'edward_moore')
 WHERE edge = -1;
@@ -127,7 +127,7 @@ SELECT * FROM _pgr_exec(
   (SELECT (SELECT list(e) FROM (SELECT id, source, target FROM edges) e) AS edges,
           NULL AS combinations, [6]::BIGINT[] AS starts, [10]::BIGINT[] AS ends),
   edges_sql := 'SELECT id, source, target FROM edges', combinations_sql := '',
-  directed := true, only_cost := false, normal := true, n_goals := 0, global := false, which := 0,
+  directed := true, only_cost := false, normal := true, n_goals := 0, global := false,
   driving_side := ' ', details := true, null_input := false,
   driver := 'bd_dijkstra');
 ----
@@ -154,7 +154,7 @@ SELECT start_vid, end_vid, agg_cost FROM _pgr_exec(
   (SELECT (SELECT list(e) FROM (SELECT id, source, target, cost, reverse_cost FROM edges) e) AS edges,
           NULL AS combinations, [6]::BIGINT[] AS starts, [10]::BIGINT[] AS ends),
   edges_sql := 'SELECT id, source, target, cost, reverse_cost FROM edges', combinations_sql := '',
-  directed := true, only_cost := false, normal := true, n_goals := 0, global := false, which := 0,
+  directed := true, only_cost := false, normal := true, n_goals := 0, global := false,
   driving_side := ' ', details := true, null_input := false)
 WHERE edge = -1;
 ----

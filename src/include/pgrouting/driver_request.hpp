@@ -34,7 +34,6 @@ struct DriverRequest {
 	bool global = false;
 	char driving_side = ' ';
 	bool details = true;
-	int32_t which = 0;
 	// The A* families (pgr_aStar*, pgr_bdAstar*), with upstream's defaults.
 	int32_t heuristic = 5;
 	double factor = 1.0;
@@ -46,7 +45,12 @@ struct DriverRequest {
 	double distance = 0;
 	bool equicost = false;
 	// Upstream's default is BIGINT's maximum: no depth limit.
+	// The circuit functions read it too, as the longest circuit listed.
 	int64_t max_depth = std::numeric_limits<int64_t>::max();
+	// The circuit functions: the shortest circuit listed, and whether an edge from a vertex to itself
+	// is one. They also read starts and u_turn_on_edge.
+	int64_t min_depth = 0;
+	bool self_loops = true;
 	// The kruskal and prim families: "" (the whole forest), "BFS", "DFS" or "DD".
 	std::string mst_suffix;
 	// The K-shortest-path families (pgr_ksp, pgr_withPointsKSP) and pgr_turnRestrictedPath; K is
@@ -81,9 +85,8 @@ struct DriverRequest {
 	bool has_forbidden = false;
 	int32_t cycles = 1;
 	// Which driver runs the request. Each driver reads only the fields its upstream C entry passes
-	// it; only SHORTEST_PATH reads points_sql, n_goals, global, driving_side, details and which,
-	// and the other drivers that take points (DriverInfo::takes_points) also read points_sql,
-	// driving_side and details.
+	// it; only SHORTEST_PATH reads n_goals and global, and only the drivers that take points
+	// (DriverInfo::takes_points) read points_sql, driving_side and details.
 	DriverKind driver = DriverKind::SHORTEST_PATH;
 };
 

@@ -2,20 +2,21 @@
 #pragma once
 
 // Shared by family_drivers.cpp and the drivers_*.cpp files, all on the pg_compat side. Each
-// drivers_*.cpp calls one group of upstream's per-family drivers, so no single file includes every
-// driver header; family_drivers.cpp asks each group in turn.
+// drivers_*.cpp calls one group of upstream's drivers, so no single file includes every driver
+// header; family_drivers.cpp asks each group in turn.
 
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <sstream>
 #include <string>
 
+#include "c_common/enums.h"
 #include "pgrouting/family_drivers.hpp"
 
 struct Edge_rt;
 struct Flow_t;
-struct circuits_rt;
 struct contracted_rt;
 struct contractionHierarchies_rt;
 struct II_t_rt;
@@ -32,7 +33,7 @@ namespace duckdb_pgrouting {
 
 // A driver's raw outputs. One row pointer per upstream row struct, so every driver writes through a
 // pointer of its own row type; RunFamilyDriver hands on the one its shape names (II_t_rt rows serve
-// PAIRS and ID_VALUE, Path_rt rows PATH and KSP).
+// PAIRS and ID_VALUE, Path_rt rows PATH, KSP and CIRCUITS).
 struct DriverCall {
 	Path_rt *path_rows = nullptr;
 	II_t_rt *pair_rows = nullptr;
@@ -45,7 +46,6 @@ struct DriverCall {
 	Line_graph_full_rt *line_graph_full_rows = nullptr;
 	TransitiveClosure_rt *closure_rows = nullptr;
 	StoerWagner_t *min_cut_rows = nullptr;
-	circuits_rt *circuit_rows = nullptr;
 	Flow_t *flow_rows = nullptr;
 	contracted_rt *contracted_rows = nullptr;
 	contractionHierarchies_rt *hierarchy_rows = nullptr;
@@ -55,8 +55,19 @@ struct DriverCall {
 	char *err = nullptr;
 };
 
-// Upstream's C entries pass NULL as the combinations query of an array form, and the drivers
-// branch on that pointer: "" must therefore never reach them.
+// Upstream's unified drivers report through streams, which its process files hand to
+// report_messages. Store makes them DriverCall's malloc'd messages instead, as the per-family
+// drivers write them.
+struct DriverStreams {
+	std::ostringstream log;
+	std::ostringstream notice;
+	std::ostringstream err;
+	void Store(DriverCall &call) const;
+};
+
+// Upstream's C entries pass NULL as the combinations query of an array form, and the per-family
+// drivers branch on that pointer: "" must therefore never reach them. The unified drivers take a
+// string and read "" as "none".
 inline const char *CombinationsOrNull(const DriverRequest &request) {
 	return request.combinations_sql.empty() ? nullptr : request.combinations_sql.c_str();
 }
@@ -90,6 +101,9 @@ inline int64_t *SingleIdRow(int64_t value) {
 	*row = value;
 	return row;
 }
+
+// Runs do_shortestPath for one of the functions it serves, filling path_rows (drivers_path.cpp).
+void RunShortestPath(const DriverRequest &request, const DriverArrays &arrays, Which which, DriverCall &call);
 
 // Each calls request.driver if it belongs to the group and returns false otherwise.
 bool CallPathDriver(const DriverRequest &request, const DriverArrays &arrays, DriverCall &call);

@@ -68,17 +68,6 @@ bool CheckRequest(const duckdb_pgrouting::DriverRequest &request) {
 	switch (duckdb_pgrouting::InfoOf(request.driver).check) {
 	case duckdb_pgrouting::RequestCheck::NONE:
 		return true;
-	case duckdb_pgrouting::RequestCheck::ASTAR_PARAMETERS:
-		if (request.heuristic > 5 || request.heuristic < 0) {
-			ThrowCheck("Unknown heuristic", "Valid values: 0~5");
-		}
-		if (request.factor <= 0) {
-			ThrowCheck("Factor value out of range", "Valid values: positive non zero");
-		}
-		if (request.epsilon < 1) {
-			ThrowCheck("Epsilon value out of range", "Valid values: 1 or greater than 1");
-		}
-		return true;
 	case duckdb_pgrouting::RequestCheck::DRIVING_DISTANCE:
 		if (request.distance < 0) {
 			ThrowCheck("Negative value found on 'distance'", "Must be positive");
@@ -92,23 +81,15 @@ bool CheckRequest(const duckdb_pgrouting::DriverRequest &request) {
 		return true;
 	case duckdb_pgrouting::RequestCheck::SPANNING_TREE:
 		if (request.mst_suffix == "DD" && request.distance < 0) {
-			ThrowCheck("Negative value found on 'distance'", "Must be positive");
+			ThrowCheck("Negative value found on 'distance'", "Must be non negative");
 		}
 		if ((request.mst_suffix == "BFS" || request.mst_suffix == "DFS") && request.max_depth < 0) {
-			ThrowCheck("Negative value found on 'max_depth'", "Must be positive");
+			ThrowCheck("Negative value found on 'max_depth'", "Must be non negative");
 		}
 		return true;
 	case duckdb_pgrouting::RequestCheck::TRAVERSAL:
 		if (request.max_depth < 0) {
-			ThrowCheck("Negative value found on 'max_depth'", "");
-		}
-		return true;
-	case duckdb_pgrouting::RequestCheck::KSP_K:
-		return request.k >= 0;
-	case duckdb_pgrouting::RequestCheck::WITH_POINTS_KSP:
-		CheckDrivingSide(request);
-		if (request.k < 0) {
-			ThrowCheck("Invalid value of 'K'", "Valid value are greater than 0");
+			ThrowCheck("Negative value found on 'max_depth'", "Must be non negative");
 		}
 		return true;
 	case duckdb_pgrouting::RequestCheck::DRIVING_SIDE:

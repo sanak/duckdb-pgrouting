@@ -11,11 +11,14 @@
 
 namespace duckdb_pgrouting {
 
-// SHORTEST_PATH is pgRouting's unified do_shortestPath. The others are the per-family drivers that
-// pgRouting v4.0.2 still keeps, and its unified do_ordering and do_allpairs, which serve several
-// public functions each; the pg_compat adapter (src/pg_compat/src/family_drivers.cpp) calls them.
+// One per algorithm a public function family runs, whichever upstream driver serves it: pgRouting's
+// unified drivers (do_shortestPath, do_shortestPathWithPoints, do_astar, do_spanningTree,
+// do_maxFlow, do_coloring, do_ordering, do_allpairs, do_metrics) serve several each, selected by
+// upstream's `enum Which`; the rest have a driver of their own. The pg_compat adapter
+// (src/pg_compat/src/family_drivers.cpp) calls them. SHORTEST_PATH is Dijkstra.
 enum class DriverKind : uint8_t {
 	SHORTEST_PATH,
+	WITH_POINTS,
 	BD_DIJKSTRA,
 	BELLMAN_FORD,
 	EDWARD_MOORE,
@@ -82,19 +85,19 @@ enum class DriverKind : uint8_t {
 // row.
 enum class ResultShape : uint8_t {
 	PATH,     // Path_rt
-	PAIRS,    // II_t_rt, as seq, d2.value (component), d1.id (node)
+	PAIRS,    // II_t_rt, as seq, d2 (component), d1 (node)
 	MST,      // MST_rt
 	KSP,      // Path_rt, numbered as upstream's K-shortest-path and edge-disjoint-paths C entries number it (path_id)
 	ROUTES,   // Routes_t
 	TSP_TOUR, // TSP_tour_rt
 	IDS,      // int64_t, as seq, id
-	ID_VALUE, // II_t_rt, as seq, d1.id, d2.value
+	ID_VALUE, // II_t_rt, as seq, d1, d2
 	TRIPLES,  // IID_t_rt, as from_vid, to_vid, cost
 	EDGE,            // Edge_rt, as its C entry (src/lineGraph/lineGraph.c) emits it: seq, then all but id
 	LINE_GRAPH_FULL, // Line_graph_full_rt, as src/lineGraph/lineGraphFull.c emits it: seq, then all but id
 	TRANSITIVE_CLOSURE, // TransitiveClosure_rt: seq, vid and the vid's targets as a list; every row owns its array
 	STOER_WAGNER, // StoerWagner_t, as src/mincut/stoerWagner.c emits it: its own seq replaced by the row number
-	CIRCUITS, // circuits_rt: KSP's columns, but path_id and path_seq come from the driver, path_seq from 0
+	CIRCUITS, // Path_rt, numbered as src/circuits/hawickCircuits.c numbers it (path_id, depth, pred)
 	FLOW, // Flow_t, as src/max_flow/minCostMaxFlow.c emits it: seq, then every field
 	// contracted_rt, as src/contraction/contractGraph.c emits it: type, id, contracted_vertices as a
 	// list, source, target, cost; every row owns its array
@@ -104,34 +107,26 @@ enum class ResultShape : uint8_t {
 	CONTRACTION_HIERARCHIES,
 };
 
-// A check upstream's C entry runs on the parameters before it calls the driver, even when the
-// edge query returns nothing. _pgr_exec runs it at bind time, unless an argument is NULL: a
+// A check upstream's C entry or process file runs on the parameters before it calls the driver, even
+// when the edge query returns nothing. Checks the drivers make themselves are not listed. _pgr_exec runs it at bind time, unless an argument is NULL: a
 // STRICT function is never entered then. Some checks make the C entry return no rows instead of
 // raising; CheckRequest then reports that the driver is not called.
 enum class RequestCheck : uint8_t {
 	NONE,
-	// check_parameters(heuristic, factor, epsilon): src/common/check_parameters.c, called by
-	// src/astar/astar.c and src/bdAstar/bdAstar.c.
-	ASTAR_PARAMETERS,
-	// distance >= 0: src/driving_distance/driving_distance.c.
+	// distance >= 0: src/spanningTree/spanningTree_process.cpp.
 	DRIVING_DISTANCE,
 	// estimate_drivingSide (r, l or b in either case), then distance >= 0:
 	// src/driving_distance/driving_distance_withPoints.c.
 	WITH_POINTS_DD,
-	// src/spanningTree/kruskal.c and prim.c: distance >= 0 with the DD suffix, max_depth >= 0
+	// src/spanningTree/spanningTree_process.cpp: distance >= 0 with the DD suffix, max_depth >= 0
 	// with BFS or DFS, nothing without a suffix (pgr_kruskal passes -1 for both).
 	SPANNING_TREE,
-	// max_depth >= 0: src/breadthFirstSearch/breadthFirstSearch.c, src/traversal/depthFirstSearch.c.
+	// max_depth >= 0: src/spanningTree/spanningTree_process.cpp.
 	TRAVERSAL,
-	// K < 0 returns no rows, silently, before the driver is called: src/ksp/ksp.c (its "TODO
-	// return error message").
-	KSP_K,
-	// estimate_drivingSide (r, l or b in either case), then K >= 0: src/ksp/withPoints_ksp.c.
-	WITH_POINTS_KSP,
 	// estimate_drivingSide (r, l or b in either case): src/withPoints/withPointsVia.c,
 	// src/trsp/trsp_withPoints.c and src/trsp/trspVia_withPoints.c.
 	DRIVING_SIDE,
-	// K >= 0: src/ksp/turnRestrictedPath.c, which raises where src/ksp/ksp.c returns nothing.
+	// K >= 0: src/ksp/turnRestrictedPath.c.
 	TURN_RESTRICTED_PATH,
 	// algorithm 1, 2 or 3 (push-relabel, Boykov-Kolmogorov, Edmonds-Karp): src/max_flow/max_flow.c
 	// raises "Unknown algorithm" before anything else. The public wrappers pass a constant, so only
@@ -153,23 +148,24 @@ struct DriverInfo {
 
 // One row per DriverKind, in enumerator order: the only list of drivers.
 inline constexpr DriverInfo DRIVERS[] = {
-    {DriverKind::SHORTEST_PATH, "shortest_path", ResultShape::PATH, RequestCheck::NONE, true},
+    {DriverKind::SHORTEST_PATH, "shortest_path", ResultShape::PATH, RequestCheck::NONE},
+    {DriverKind::WITH_POINTS, "with_points", ResultShape::PATH, RequestCheck::NONE, true},
     {DriverKind::BD_DIJKSTRA, "bd_dijkstra", ResultShape::PATH, RequestCheck::NONE},
     {DriverKind::BELLMAN_FORD, "bellman_ford", ResultShape::PATH, RequestCheck::NONE},
     {DriverKind::EDWARD_MOORE, "edward_moore", ResultShape::PATH, RequestCheck::NONE},
     {DriverKind::DAG_SHORTEST_PATH, "dag_shortest_path", ResultShape::PATH, RequestCheck::NONE},
     {DriverKind::BINARY_BFS, "binary_bfs", ResultShape::PATH, RequestCheck::NONE},
     {DriverKind::CONNECTED_COMPONENTS, "connected_components", ResultShape::PAIRS, RequestCheck::NONE},
-    {DriverKind::ASTAR, "astar", ResultShape::PATH, RequestCheck::ASTAR_PARAMETERS},
-    {DriverKind::BD_ASTAR, "bd_astar", ResultShape::PATH, RequestCheck::ASTAR_PARAMETERS},
+    {DriverKind::ASTAR, "astar", ResultShape::PATH, RequestCheck::NONE},
+    {DriverKind::BD_ASTAR, "bd_astar", ResultShape::PATH, RequestCheck::NONE},
     {DriverKind::DRIVING_DISTANCE, "driving_distance", ResultShape::MST, RequestCheck::DRIVING_DISTANCE},
     {DriverKind::WITH_POINTS_DD, "with_points_dd", ResultShape::MST, RequestCheck::WITH_POINTS_DD, true},
     {DriverKind::KRUSKAL, "kruskal", ResultShape::MST, RequestCheck::SPANNING_TREE},
     {DriverKind::PRIM, "prim", ResultShape::MST, RequestCheck::SPANNING_TREE},
     {DriverKind::BREADTH_FIRST_SEARCH, "breadth_first_search", ResultShape::MST, RequestCheck::TRAVERSAL},
     {DriverKind::DEPTH_FIRST_SEARCH, "depth_first_search", ResultShape::MST, RequestCheck::TRAVERSAL},
-    {DriverKind::KSP, "ksp", ResultShape::KSP, RequestCheck::KSP_K},
-    {DriverKind::WITH_POINTS_KSP, "with_points_ksp", ResultShape::KSP, RequestCheck::WITH_POINTS_KSP, true},
+    {DriverKind::KSP, "ksp", ResultShape::KSP, RequestCheck::NONE},
+    {DriverKind::WITH_POINTS_KSP, "with_points_ksp", ResultShape::KSP, RequestCheck::NONE, true},
     {DriverKind::DIJKSTRA_VIA, "dijkstra_via", ResultShape::ROUTES, RequestCheck::NONE},
     {DriverKind::WITH_POINTS_VIA, "with_points_via", ResultShape::ROUTES, RequestCheck::DRIVING_SIDE, true},
     {DriverKind::TRSP, "trsp", ResultShape::PATH, RequestCheck::NONE},

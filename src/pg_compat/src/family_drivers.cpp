@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// Runs one of the pgRouting drivers that v4.0.2 has not moved onto the unified do_shortestPath.
-// This file and the drivers_*.cpp files it dispatches to belong to the pg_compat side and include
-// no DuckDB header; exec_common.cpp reaches them through pgrouting/family_drivers.hpp only.
+// Runs the pgRouting driver a request names. This file and the drivers_*.cpp files it dispatches to
+// belong to the pg_compat side and include no DuckDB header; exec_common.cpp reaches them through
+// pgrouting/family_drivers.hpp only.
 //
-// If upstream moves a family onto do_shortestPath, delete its case from its drivers_*.cpp and
-// switch that family's spec rows to DriverKind::SHORTEST_PATH.
+// If upstream moves a family onto one of its unified drivers, its case changes in its drivers_*.cpp;
+// its DriverKind and its spec rows stay.
 
 #include "pgrouting/family_drivers.hpp"
 
@@ -33,6 +33,7 @@ void *RowsOf(const DriverCall &call, ResultShape shape) {
 	switch (shape) {
 	case ResultShape::PATH:
 	case ResultShape::KSP:
+	case ResultShape::CIRCUITS:
 		return call.path_rows;
 	case ResultShape::PAIRS:
 	case ResultShape::ID_VALUE:
@@ -55,8 +56,6 @@ void *RowsOf(const DriverCall &call, ResultShape shape) {
 		return call.closure_rows;
 	case ResultShape::STOER_WAGNER:
 		return call.min_cut_rows;
-	case ResultShape::CIRCUITS:
-		return call.circuit_rows;
 	case ResultShape::FLOW:
 		return call.flow_rows;
 	case ResultShape::CONTRACTED:
@@ -69,8 +68,8 @@ void *RowsOf(const DriverCall &call, ResultShape shape) {
 
 // Frees every row pointer a driver of this shape should never have written, and reports whether
 // there was one. A driver that writes one anyway has the wrong shape for its DriverKind, which
-// InfoOf() -- not the driver's own choice -- declares. Path_rt rows belong to two shapes, and so do
-// II_t_rt rows.
+// InfoOf() -- not the driver's own choice -- declares. Path_rt rows belong to three shapes, and
+// II_t_rt rows to two.
 bool DropWrongShapeRows(DriverCall &call, ResultShape shape) {
 	bool wrong = false;
 	auto drop = [&](auto *&rows, bool own) {
@@ -80,7 +79,8 @@ bool DropWrongShapeRows(DriverCall &call, ResultShape shape) {
 			wrong = true;
 		}
 	};
-	drop(call.path_rows, shape == ResultShape::PATH || shape == ResultShape::KSP);
+	drop(call.path_rows,
+	     shape == ResultShape::PATH || shape == ResultShape::KSP || shape == ResultShape::CIRCUITS);
 	drop(call.pair_rows, shape == ResultShape::PAIRS || shape == ResultShape::ID_VALUE);
 	drop(call.mst_rows, shape == ResultShape::MST);
 	drop(call.route_rows, shape == ResultShape::ROUTES);
@@ -93,7 +93,6 @@ bool DropWrongShapeRows(DriverCall &call, ResultShape shape) {
 	// already, and its arrays are not ours to walk.
 	drop(call.closure_rows, shape == ResultShape::TRANSITIVE_CLOSURE);
 	drop(call.min_cut_rows, shape == ResultShape::STOER_WAGNER);
-	drop(call.circuit_rows, shape == ResultShape::CIRCUITS);
 	drop(call.flow_rows, shape == ResultShape::FLOW);
 	drop(call.contracted_rows, shape == ResultShape::CONTRACTED);
 	drop(call.hierarchy_rows, shape == ResultShape::CONTRACTION_HIERARCHIES);
@@ -105,6 +104,12 @@ std::string WrongShapeErr(const char *driver_name) {
 }
 
 } // namespace
+
+void DriverStreams::Store(DriverCall &call) const {
+	call.log = pgrouting::to_pg_msg(log);
+	call.notice = pgrouting::to_pg_msg(notice);
+	call.err = pgrouting::to_pg_msg(err);
+}
 
 DriverOutput RunFamilyDriver(const DriverRequest &request, const DriverArrays &arrays) {
 	DriverOutput out;

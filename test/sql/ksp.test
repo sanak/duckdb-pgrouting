@@ -82,23 +82,21 @@ SELECT count(DISTINCT path_id) > 2 FROM pgr_ksp(e(), 6, 17, 2, directed := false
 ----
 true
 
-# K = 0 and K < 0 give no rows and no error, even with no edges.
-query I
-SELECT count(*) FROM pgr_ksp(e(), 6, 17, 0)
-UNION ALL SELECT count(*) FROM pgr_ksp(e(), 6, 17, -1)
-UNION ALL SELECT count(*) FROM pgr_ksp('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id < 0', 6, 17, -1);
+# K <= 0 is an error, even with no edges.
+statement error
+SELECT * FROM pgr_ksp(e(), 6, 17, 0);
 ----
-0
-0
-0
+Invalid Input Error: Invalid value for k
 
-# K = 0 returns nothing even with heap_paths.
-query I
-SELECT count(*) FROM pgr_ksp(e(), 6, 17, 0, heap_paths := true)
-UNION ALL SELECT count(*) FROM pgr_ksp(e(), 6, 17, 0, directed := false, heap_paths := true);
+statement error
+SELECT * FROM pgr_ksp(e(), 6, 17, 0, directed := false, heap_paths := true);
 ----
-0
-0
+Invalid Input Error: Invalid value for k
+
+statement error
+SELECT * FROM pgr_ksp('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id < 0', 6, 17, -1);
+----
+Invalid Input Error: Invalid value for k
 
 # Start = end, an unreachable end (14) and an absent vertex add nothing, and leave
 # no gap in path_id.

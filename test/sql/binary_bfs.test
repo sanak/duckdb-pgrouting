@@ -67,7 +67,8 @@ SELECT start_vid, end_vid, agg_cost FROM pgr_binaryBreadthFirstSearch('SELECT id
 statement error
 SELECT * FROM pgr_binaryBreadthFirstSearch('SELECT id, source, target, CASE WHEN id = 1 THEN 5 ELSE cost END AS cost, reverse_cost FROM edges', 6, 10);
 ----
-Invalid Input Error: Graph Condition Failed: Graph should have at most two distinct non-negative edge costs! If there are exactly two distinct edge costs, one of them must equal zero!
+Invalid Input Error: Graph Condition Failed: Graph should have at most two distinct non-negative edge costs.
+HINT: If there are exactly two distinct edge costs, one of them must equal zero
 
 # Three distinct costs, undirected (the undirected graph is checked the same way):
 statement error

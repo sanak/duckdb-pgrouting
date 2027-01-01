@@ -1,5 +1,5 @@
 # name: test/sql/hawick_circuits.test
-# description: pgr_hawickCircuits: CIRCUITS rows, self-loops, parallel edges, order dependence, long answers
+# description: pgr_hawickCircuits: CIRCUITS rows, self-loops, parallel edges, edge order, long answers
 # group: [sql]
 
 # SPDX-License-Identifier: GPL-2.0-or-later
@@ -20,37 +20,22 @@ SELECT column_name, column_type FROM (DESCRIBE SELECT * FROM pgr_hawickCircuits(
 ----
 seq	INTEGER
 path_id	INTEGER
-path_seq	INTEGER
+depth	INTEGER
 start_vid	BIGINT
 end_vid	BIGINT
+pred	BIGINT
 node	BIGINT
 edge	BIGINT
 cost	DOUBLE
 agg_cost	DOUBLE
 
-# A two-way triangle: five circuits, each closed by a row of edge -1 back at its start; path_seq
-# counts from 0.
-query IIIIIIIRR
-SELECT * FROM pgr_hawickCircuits('SELECT * FROM (VALUES (1, 1, 2, 1.0, 1.0), (2, 2, 3, 2, 2), (3, 3, 1, 3, 3))
+# A two-way triangle: three circuits of one edge there and back, and the triangle each way round.
+query IIR
+SELECT count(*), count(DISTINCT path_id), sum(cost)
+FROM pgr_hawickCircuits('SELECT * FROM (VALUES (1, 1, 2, 1.0, 1.0), (2, 2, 3, 2, 2), (3, 3, 1, 3, 3))
   t(id, source, target, cost, reverse_cost)');
 ----
-1	1	0	1	1	1	1	1	0
-2	1	1	1	1	2	1	1	1
-3	1	2	1	1	1	-1	0	2
-4	2	0	1	1	1	1	1	0
-5	2	1	1	1	2	2	2	1
-6	2	2	1	1	3	3	3	3
-7	2	3	1	1	1	-1	0	6
-8	3	0	1	1	1	3	3	0
-9	3	1	1	1	3	3	3	3
-10	3	2	1	1	1	-1	0	6
-11	4	0	1	1	1	3	3	0
-12	4	1	1	1	3	2	2	3
-13	4	2	1	1	2	1	1	5
-14	4	3	1	1	1	-1	0	6
-15	5	0	2	2	2	2	2	0
-16	5	1	2	2	3	2	2	2
-17	5	2	2	2	2	-1	0	4
+17	5	24
 
 # Upstream's q1 over the sample graph: which vertex each circuit starts at, and so the numbering,
 # depends on the edge order (its transcript comes from another order), but the circuits do not:
@@ -73,37 +58,36 @@ FROM t;
 ----
 94	20	74	[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 6, 6, 6, 8, 8, 8]
 
-# A directed self-loop is a circuit of one edge.
-query IIIIIIIRR
+# A directed self-loop is a circuit of one edge. Each circuit opens with a row of edge -1 and depth 0
+# at its start; every later row is one edge further, pred being the vertex it came from.
+query IIIIIIIIRR
 SELECT * FROM pgr_hawickCircuits('SELECT * FROM (VALUES (1, 1, 1, 1.0, -1.0), (2, 1, 2, 1, 1))
   t(id, source, target, cost, reverse_cost)');
 ----
-1	1	0	1	1	1	1	1	0
-2	1	1	1	1	1	-1	0	1
-3	2	0	1	1	1	2	1	0
-4	2	1	1	1	2	2	1	1
-5	2	2	1	1	1	-1	0	2
+1	1	0	1	1	1	1	-1	0	0
+2	1	1	1	1	1	1	1	1	1
+3	2	0	1	1	1	1	-1	0	0
+4	2	1	1	1	1	2	2	1	1
+5	2	2	1	1	2	1	2	1	2
 
-# Parallel edges: the circuit goes through the one inserted first, with its cost.
+# Parallel edges: every combination of them is a circuit of its own, in either edge order.
 statement ok
 CREATE TABLE parallel AS SELECT * FROM (VALUES (1, 1, 2, 5.0, -1.0), (2, 1, 2, 3, -1), (3, 2, 1, 1, -1))
   t(id, source, target, cost, reverse_cost);
 
-query IIIIIIIRR
-SELECT * FROM _pgr_exec((SELECT (SELECT list(e ORDER BY id) FROM parallel e) AS edges), edges_sql := 'parallel',
+query IIR
+SELECT count(*), count(DISTINCT path_id), sum(cost)
+FROM _pgr_exec((SELECT (SELECT list(e ORDER BY id) FROM parallel e) AS edges), edges_sql := 'parallel',
   driver := 'hawick_circuits');
 ----
-1	1	0	1	1	1	1	5	0
-2	1	1	1	1	2	3	1	5
-3	1	2	1	1	1	-1	0	6
+6	2	10
 
-query IIIIIIIRR
-SELECT * FROM _pgr_exec((SELECT (SELECT list(e ORDER BY id DESC) FROM parallel e) AS edges),
+query IIR
+SELECT count(*), count(DISTINCT path_id), sum(cost)
+FROM _pgr_exec((SELECT (SELECT list(e ORDER BY id DESC) FROM parallel e) AS edges),
   edges_sql := 'parallel reversed', driver := 'hawick_circuits');
 ----
-1	1	0	2	2	2	3	1	0
-2	1	1	2	2	1	2	3	1
-3	1	2	2	2	2	-1	0	4
+6	2	10
 
 # A graph without a circuit, no rows, and STRICT.
 query III
@@ -124,7 +108,15 @@ query IIII
 WITH t AS MATERIALIZED (SELECT * FROM pgr_hawickCircuits('SELECT * FROM twoway1100'))
 SELECT count(*), max(seq), max(path_id),
        (SELECT count(*) FROM (SELECT path_id FROM t GROUP BY path_id
-                              HAVING count(*) = 3 AND min(path_seq) = 0 AND max(path_seq) = 2))
+                              HAVING count(*) = 3 AND min(depth) = 0 AND max(depth) = 2))
 FROM t;
 ----
 3300	3300	1100	1100
+
+# pred is the previous row's node, across a chunk boundary too.
+query I
+SELECT count(*) FROM (SELECT depth, pred, lag(node) OVER (ORDER BY seq) AS previous
+                      FROM pgr_hawickCircuits('SELECT * FROM twoway1100'))
+WHERE depth > 0 AND pred IS DISTINCT FROM previous;
+----
+0

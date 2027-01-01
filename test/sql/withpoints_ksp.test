@@ -89,25 +89,29 @@ SELECT count(*) FROM (
 ----
 0
 
-# K = 0 finds nothing; K < 0 is upstream's error, after the side check.
-query I
-SELECT count(*) FROM pgr_withPointsKSP(e(), p(), -1, -2, 0, 'l');
+# K <= 0 is an error, and is checked before the driving side.
+statement error
+SELECT * FROM pgr_withPointsKSP(e(), p(), -1, -2, 0, 'l');
 ----
-0
+Invalid Input Error: Invalid value for k
 
 statement error
 SELECT * FROM pgr_withPointsKSP(e(), p(), -1, -2, -1, 'l');
 ----
-Invalid Input Error: Invalid value of 'K'
-HINT: Valid value are greater than 0
+Invalid Input Error: Invalid value for k
 
 statement error
 SELECT * FROM pgr_withPointsKSP(e(), p(), -1, -2, -1);
 ----
-Invalid value of 'K'
+Invalid value for k
 
 statement error
 SELECT * FROM pgr_withPointsKSP(e(), p(), -1, -2, -1, 'x');
+----
+Invalid Input Error: Invalid value for k
+
+statement error
+SELECT * FROM pgr_withPointsKSP(e(), p(), -1, -2, 1, 'x');
 ----
 Invalid Input Error: Invalid value of 'driving side'
 HINT: Valid value are 'r', 'l', 'b'

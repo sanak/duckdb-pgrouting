@@ -103,11 +103,11 @@ FROM pgr_drivingDistance(e(), [11, 999], 3.0);
 ----
 13	0
 
-# No edges, no rows.
-query I
-SELECT count(*) FROM pgr_drivingDistance('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id < 0', 11, 3.0);
+# No edges: each root's depth-0 row.
+query IIIIIIRR
+SELECT * FROM pgr_drivingDistance('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id < 0', 11, 3.0);
 ----
-0
+1	0	11	11	11	-1	0	0
 
 statement error
 SELECT * FROM pgr_drivingDistance(e(), 11, -1.0);

@@ -63,10 +63,18 @@ SELECT count(*) FROM (
 ----
 0
 
-# A cycle reachable from the start is an error: upstream's driver reports Boost's not_a_dag. With
-# reverse_cost, 5 -> 6 -> 5 is such a cycle. No HINT: that path sets no log message.
+# An edge usable both ways is not a cycle: only its source -> target direction enters the graph, so
+# nothing leads back.
+query II
+SELECT (SELECT count(*) FROM pgr_dagShortestPath('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id = 1', 5, 6)),
+       (SELECT count(*) FROM pgr_dagShortestPath('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id = 1', 6, 5));
+----
+2	0
+
+# A longer cycle reachable from the start is an error: upstream's driver reports Boost's not_a_dag. No
+# HINT: that path sets no log message.
 statement error
-SELECT * FROM pgr_dagShortestPath('SELECT id, source, target, cost, reverse_cost FROM edges', 5, 6);
+SELECT * FROM pgr_dagShortestPath('SELECT * FROM (VALUES (1,1,2,1.0), (2,2,3,1), (3,3,1,1)) t(id, source, target, cost)', 1, 3);
 ----
 Invalid Input Error: The graph must be a DAG.
 
@@ -75,7 +83,7 @@ statement ok
 CREATE TABLE loop (id BIGINT, source BIGINT, target BIGINT, cost DOUBLE);
 
 statement ok
-INSERT INTO loop VALUES (1,1,2,1),(2,3,4,1),(3,4,3,1);
+INSERT INTO loop VALUES (1,1,2,1),(2,3,4,1),(3,4,5,1),(4,5,3,1);
 
 query IIR
 SELECT start_vid, end_vid, agg_cost FROM pgr_dagShortestPath('SELECT id, source, target, cost FROM loop', 1, 2) WHERE edge = -1;

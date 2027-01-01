@@ -3,8 +3,7 @@
 // The overload table of `sql/withPoints/*.sql`.
 //
 // Every public pgr_withPoints* function calls _pgr_withPoints_v4, whose C entry
-// (src/withPoints/withPoints.c) passes which = 1 for the array and the combinations forms alike,
-// and hardcodes n_goals = 0, global = true whatever the SQL wrapper passes.
+// (src/withPoints/withPoints.c) passes WITHPOINTS for the array and the combinations forms alike.
 //
 // pgr_withPointsVia is the exception: it calls _pgr_withPointsVia_v4(edges, points, via, directed,
 // strict, U_turn_on_edge, driving_side, details), a per-family driver of its own.
@@ -19,14 +18,9 @@ namespace {
 // fallback for overloads that have no details parameter: the Cost and CostMatrix wrappers pass a
 // constant true.
 DriverFlags WithPointsFlags(bool only_cost, bool normal, DrivingSideSource side, Projection projection) {
-	DriverFlags flags;
-	flags.only_cost = only_cost;
-	flags.normal = normal;
-	flags.global = true;
+	auto flags = FamilyFlags(DriverKind::WITH_POINTS, only_cost, projection, normal);
 	flags.driving_side = side;
 	flags.details = true;
-	flags.which = 1;
-	flags.projection = projection;
 	return flags;
 }
 

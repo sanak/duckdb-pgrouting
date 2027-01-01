@@ -81,7 +81,7 @@ constexpr OptionalParam CONTRACTION_METHODS {"methods", OptionalType::INTEGER_LI
 constexpr OptionalParam CYCLES {"cycles", OptionalType::INTEGER, "1", "cycles"};
 constexpr OptionalParam FORBIDDEN {"forbidden", OptionalType::BIGINT_LIST, "[]", "forbidden"};
 
-// Where an overload's driving side comes from. NONE: the overload has none (which = 0 ignores it).
+// Where an overload's driving side comes from. NONE: the overload has none.
 // ARGUMENT: the CHAR signatures of the withPoints family take it as a required argument.
 // FROM_DIRECTED: the other withPoints signatures pass (CASE WHEN directed THEN 'r' ELSE 'b' END).
 enum class DrivingSideSource : uint8_t { NONE, ARGUMENT, FROM_DIRECTED };
@@ -113,8 +113,8 @@ enum class Projection : uint8_t {
 
 // The request fields that are fixed per overload rather than chosen by the caller. n_goals, global
 // and details are only fallbacks: an overload that declares `cap`, `global` or `details` takes
-// them from the call. driver selects pgRouting's unified do_shortestPath or one of the per-family
-// drivers, and with it the result shape.
+// them from the call. driver selects the algorithm, and with it the
+// result shape.
 struct DriverFlags {
 	bool only_cost = false;
 	bool normal = true;
@@ -122,7 +122,6 @@ struct DriverFlags {
 	bool global = false;
 	DrivingSideSource driving_side = DrivingSideSource::NONE;
 	bool details = true;
-	int32_t which = 0;
 	// The kruskal and prim families' suffix ("", "BFS", "DFS", "DD").
 	const char *mst_suffix = "";
 	// pgr_kruskal and pgr_prim pass ARRAY[0]::BIGINT[] as roots: their drivers read roots as a
@@ -142,8 +141,8 @@ struct DriverFlags {
 	DriverKind driver = DriverKind::SHORTEST_PATH;
 };
 
-// The flags a per-family wrapper passes (every driver but SHORTEST_PATH). normal is read only by
-// the drivers whose C entry takes it.
+// The flags every wrapper passes but those of the pgr_dijkstra and pgr_withPoints families. normal is
+// read only by the drivers whose C entry takes it.
 inline DriverFlags FamilyFlags(DriverKind driver, bool only_cost, Projection projection, bool normal = true) {
 	DriverFlags flags;
 	flags.only_cost = only_cost;
