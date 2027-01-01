@@ -202,11 +202,15 @@ decision rather than an oversight.
   fixed, so the same query may crash only sometimes. The tests keep re-routed paths below 1000
   edges. Fixing it would mean changing upstream's recursion.
 - **An empty array argument is read the way upstream's unified drivers read it.** With starts but no
-  ends the shortest-path drivers pair every start with every other start (`get_combinations`,
+  ends the unified shortest-path drivers pair every start with every other start (`get_combinations`,
   `src/cpp_common/combinations.cpp`), as the cost-matrix functions rely on, so
   `pgr_bellmanFord(edges, [6, 10], [])` answers both pairs; the max-flow driver does the same and then
   refuses them with `A source found as sink`. Without roots the kruskal and prim families answer for
-  the whole forest. Before 4.1.0 these calls returned nothing or raised `No elements found`.
+  the whole forest. Before 4.1.0 only the pgr_dijkstra and
+  pgr_withPointsCost families did so; the others returned nothing, or raised `No elements found`.
+  `pgr_withPoints` many-to-many still returns nothing, because it searches the reversed graph and the
+  starts are then the empty side, and so does `pgr_trsp`, whose driver uses an older
+  `get_combinations`.
 - **`pgr_dagShortestPath` reads an edge usable both ways as source to target only**
   (`add_no_edge_cycle`, `include/cpp_common/base_graph.hpp`, since 4.1.0), where 4.0.3 raised
   `The graph must be a DAG.` A longer cycle still raises it.

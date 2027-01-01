@@ -39,12 +39,13 @@ Every answer is valid for its problem. Shortest paths are always equally short, 
 | `pgr_ksp`, `pgr_withPointsKSP`, `pgr_turnRestrictedPath` with `heap_paths := true` | which extra candidate paths are returned, and their costs | |
 | `pgr_kruskal*`, `pgr_prim*` | which of several minimum spanning forests is returned († for `pgr_kruskal*`) | the total cost |
 | `pgr_TSP`, `pgr_TSPeuclidean` | the tour and its total cost, since both are approximations | the tour is valid |
-| `pgr_makeConnected`, `pgr_sequentialVertexColoring`, `pgr_bipartite`, `pgr_edgeColoring`, `pgr_topologicalSort`, `pgr_makeBiconnectedPlanar` | which valid answer is returned | |
+| `pgr_makeConnected`, `pgr_sequentialVertexColoring`, `pgr_bipartite`, `pgr_topologicalSort`, `pgr_makeBiconnectedPlanar` | which valid answer is returned | |
+| `pgr_edgeColoring` | which coloring is returned; it is not always valid, see [below](#fixed-differences-in-results) | |
 | `pgr_cuthillMckeeOrdering`, `pgr_kingOrdering`, `pgr_sloanOrdering` | which valid ordering is returned (†) | |
 | `pgr_lineGraph` | the orientation and order of the rows | |
 | `pgr_lineGraphFull` | the negative ids it hands out | |
 | `pgr_transitiveClosure` | the order inside each list | |
-| `pgr_hawickCircuits`, `pgr_hawickUniqueCircuits` | the numbering and, without a start vertex, where each circuit starts | which circuits are found |
+| `pgr_hawickCircuits`, `pgr_hawickUniqueCircuits` | the numbering and, without a start vertex, where each circuit starts; for `pgr_hawickUniqueCircuits` also which of several equally cheap parallel edges it uses | the vertices each circuit visits and its cost |
 | `pgr_planarFaces` | the faces, their numbering and `side` | how many faces |
 | `pgr_stoerWagner` | which of several equally cheap cuts is returned | the cut's cost |
 | `pgr_lengauerTarjanDominatorTree` | `seq` and `idom` | |
@@ -80,8 +81,13 @@ These may look like bugs of this extension, but pgRouting behaves the same way:
   vertex may have the same one. Give each pair of vertices one edge, with only a `cost`.
 - **`pgr_planarFaces` may report the same `side` for both faces of an edge.** The faces are right.
 - **`pgr_dagShortestPath` uses a two-way edge only from `source` to `target`.**
-- **An empty array of end vertices** asks for every pair of the start vertices in the shortest-path
-  functions, and an empty array of roots for the whole forest in `pgr_kruskal*` and `pgr_prim*`.
+- **An empty array of end vertices** makes most shortest-path functions answer for every pair of the
+  start vertices. `pgr_withPoints`, `pgr_trsp` and `pgr_dijkstraNear` return no rows instead.
+- **An empty array of roots** makes `pgr_kruskal*` and `pgr_prim*` answer for the whole forest.
+
+`pgr_hawickCircuits` changed in pgRouting 4.1, and so in `pgr_duck` v0.7.0: the column `path_seq` is
+now `depth`, `pred` is new, each circuit opens instead of closing with a row of edge -1, and parallel
+edges each give a circuit of their own.
 
 ## Geometry functions
 

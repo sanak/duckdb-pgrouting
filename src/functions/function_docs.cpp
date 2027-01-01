@@ -80,7 +80,7 @@ const FunctionDoc FUNCTION_DOCS[] = {
      "SELECT * FROM pgr_edwardMoore('SELECT id, source, target, cost, reverse_cost FROM edges', 6, 10)"},
     {"pgr_dagShortestPath",
      "Shortest paths on a directed acyclic graph, found in a single pass over a topological order; "
-     "fails when the graph has a cycle.",
+     "fails when the graph has a cycle. An edge usable both ways is used from source to target only.",
      "SELECT * FROM pgr_dagShortestPath('SELECT id, source, target, cost FROM edges', 5, 11)"},
     {"pgr_binaryBreadthFirstSearch",
      "Shortest paths on a graph with at most two distinct edge costs, one of them zero, by a "
@@ -247,8 +247,10 @@ const FunctionDoc FUNCTION_DOCS[] = {
      "returns no rows when the graph cannot be split that way.",
      "SELECT * FROM pgr_bipartite('SELECT id, source, target, cost, reverse_cost FROM edges')"},
     {"pgr_edgeColoring",
-     "Colors the edges of an undirected graph so that no two edges meeting at a vertex share a color, "
-     "colors numbered from 1; the coloring found depends on the order the edges are read in.",
+     "Colors the edges of an undirected graph without parallel edges so that no two edges meeting at a "
+     "vertex share a color, colors numbered from 1; the coloring found depends on the order the edges "
+     "are read in. An edge whose two costs are both usable and differ counts as two parallel edges: it "
+     "is listed twice, and colors may then clash.",
      "SELECT * FROM pgr_edgeColoring('SELECT id, source, target, cost, reverse_cost FROM edges')"},
     {"pgr_cuthillMckeeOrdering",
      "Renumbers the vertices in reverse Cuthill-McKee order, which keeps the two ends of every edge "
