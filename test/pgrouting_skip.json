@@ -209,6 +209,14 @@
       "reason": "which of several maximum matchings comes back follows the C++ standard library's sort of equal-degree edges (Linux and macOS differ); test/sql/max_cardinality_match.test asserts its size, that no two matched edges share a vertex and that every matched edge is usable"
     }
   },
+  "max_flow/maxWeightedMatch.pg": {
+    "q1": {
+      "reason": "the sample graph has several matchings of the greatest total cost, and which one is returned depends on the order the edges are read in (and on the vertex order that follows); test/sql/max_weighted_match.test asserts the total cost of upstream's answer and that no two matched edges share a vertex"
+    },
+    "q2": {
+      "reason": "creates and fills its own table; the generator runs only single queries (test/sql/max_weighted_match.test runs the same query over the same edges)"
+    }
+  },
   "metrics/bandwidth.pg": {
     "q4": {
       "reason": "reads my_edges1, which blocks q2 and q3 create and fill; the generator runs only blocks that return a result set (test/sql/scalar_functions.test measures the same edges)"
@@ -246,6 +254,25 @@
   "planar/isPlanar.pg": {
     "q3": {
       "reason": "reads the six edges that block q2 inserts; the generator runs only blocks that return a result set, so they are never there (test/sql/scalar_functions.test adds them)"
+    }
+  },
+  "planar/makeBiconnectedPlanar.pg": {
+    "q1": {
+      "reason": "which pairs make each part biconnected depends on the order the edges are read in; test/sql/make_biconnected_planar.test asserts that the graph with them added is planar and biconnected part by part"
+    },
+    "q3": {
+      "reason": "reads pathG, which block q2 creates; the generator runs only blocks that return a result set (test/sql/make_biconnected_planar.test uses the same star)"
+    }
+  },
+  "planar/planarFaces.pg": {
+    "q1": {
+      "reason": "the numbering of the faces, and the order and sides of their edges, depend on the order the edges are read in; test/sql/planar_faces.test asserts the numbers of rows, faces and visits per edge"
+    },
+    "tri-no-dup": {
+      "reason": "reads tri_edges, which block q3 creates; the generator runs only blocks that return a result set (test/sql/planar_faces.test runs the same query over the same edges)"
+    },
+    "q4": {
+      "reason": "reads tri_edges, which block q3 creates; the generator runs only blocks that return a result set (test/sql/planar_faces.test runs the same query over the same edges)"
     }
   },
   "trsp/trspVia.pg": {

@@ -89,7 +89,10 @@ decision rather than an oversight.
   connected piece, or there are none (`include/chinese/chinesePostman.hpp` reads the last key of an
   empty map, or dereferences a null edge); where upstream survives such a start it returns no tour,
   so `src/pg_compat/src/drivers_flow.cpp` answers those crashing inputs with no rows without
-  calling it. All three are candidates to report upstream. `sloan_ordering` also touches one element past the end of its degree-indexed bit vector
+  calling it. `pgr_makeBiconnectedPlanar` and `pgr_maxWeightedMatch` take the address of the first
+  element of an empty vector when no row of the edge query is usable, which is undefined behaviour;
+  the adapter answers those graphs with no rows as well (`NoUsableEdge`,
+  `src/pg_compat/src/driver_groups.hpp`). All of these are candidates to report upstream. `sloan_ordering` also touches one element past the end of its degree-indexed bit vector
   (`shrink_trace[maximum_degree]`) on ordinary graphs, which stays inside the allocated storage
   unless the maximum degree is a multiple of 64.
 - **The graph-analysis functions keep upstream's answers on degenerate and doubled edges.** An

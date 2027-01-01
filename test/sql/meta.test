@@ -58,6 +58,7 @@ pgr_contraction	pgr_contraction
 pgr_contractionDeadEnd	pgr_contractionDeadEnd
 pgr_contractionHierarchies	pgr_contractionHierarchies
 pgr_contractionLinear	pgr_contractionLinear
+pgr_coreNumbers	pgr_coreNumbers
 pgr_cuthillMckeeOrdering	pgr_cuthillMckeeOrdering
 pgr_dagShortestPath	pgr_dagShortestPath
 pgr_degree	pgr_degree
@@ -89,11 +90,14 @@ pgr_ksp	pgr_ksp
 pgr_lengauerTarjanDominatorTree	pgr_lengauerTarjanDominatorTree
 pgr_lineGraph	pgr_lineGraph
 pgr_lineGraphFull	pgr_lineGraphFull
+pgr_makeBiconnectedPlanar	pgr_makeBiconnectedPlanar
 pgr_makeConnected	pgr_makeConnected
 pgr_maxCardinalityMatch	pgr_maxCardinalityMatch
 pgr_maxFlow	pgr_maxFlow
 pgr_maxFlowMinCost	pgr_maxFlowMinCost
 pgr_maxFlowMinCost_Cost	pgr_maxFlowMinCost_Cost
+pgr_maxWeightedMatch	pgr_maxWeightedMatch
+pgr_planarFaces	pgr_planarFaces
 pgr_prim	pgr_prim
 pgr_primBFS	pgr_primBFS
 pgr_primDD	pgr_primDD

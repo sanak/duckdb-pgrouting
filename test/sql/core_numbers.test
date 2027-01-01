@@ -1,0 +1,93 @@
+# name: test/sql/core_numbers.test
+# description: pgr_coreNumbers: triangle, star, complete graph, sample graph, degenerate graphs
+# group: [sql]
+
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+require pgr_duck
+
+statement ok
+CREATE TABLE edges (id BIGINT, source BIGINT, target BIGINT, cost DOUBLE, reverse_cost DOUBLE);
+
+statement ok
+INSERT INTO edges VALUES
+  (1,5,6,1,1),(2,6,10,-1,1),(3,10,15,-1,1),(4,6,7,1,1),(5,10,11,1,-1),(6,1,3,1,1),
+  (7,3,7,1,1),(8,7,11,1,1),(9,11,16,1,1),(10,7,8,1,1),(11,11,12,1,-1),(12,8,12,1,-1),
+  (13,12,17,1,-1),(14,8,9,1,1),(15,16,17,1,1),(16,15,16,1,1),(17,2,4,1,1),(18,13,14,1,1);
+
+query TT
+SELECT column_name, column_type FROM (DESCRIBE SELECT * FROM pgr_coreNumbers('FROM edges'));
+----
+seq	BIGINT
+node	BIGINT
+core	BIGINT
+
+# A triangle is a 2-core; a star falls apart into a 1-core; in a complete graph of four vertices every
+# vertex keeps three neighbours.
+query III
+SELECT * FROM pgr_coreNumbers('SELECT * FROM (VALUES (1, 1, 2, 1.0), (2, 2, 3, 1), (3, 3, 1, 1))
+  t(id, source, target, cost)') ORDER BY seq;
+----
+1	1	2
+2	2	2
+3	3	2
+
+query II
+SELECT node, core FROM pgr_coreNumbers('SELECT * FROM (VALUES (1, 1, 2, 1.0), (2, 1, 3, 1), (3, 1, 4, 1), (4, 1, 5, 1))
+  t(id, source, target, cost)') ORDER BY node;
+----
+1	1
+2	1
+3	1
+4	1
+5	1
+
+query III
+SELECT count(*), min(core), max(core) FROM pgr_coreNumbers('SELECT a * 10 + b AS id, a AS source, b AS target, 1.0 AS cost
+  FROM range(1, 5) x(a), range(1, 5) y(b) WHERE a < b');
+----
+4	3	3
+
+# The square 6, 7, 11, 10 of the sample graph, and the whole graph.
+query II
+SELECT node, core FROM pgr_coreNumbers('SELECT * FROM edges WHERE id IN (2, 4, 5, 8)') ORDER BY node;
+----
+6	2
+7	2
+10	2
+11	2
+
+query IT
+SELECT count(*), list(node ORDER BY node) FILTER (WHERE core = 2) FROM pgr_coreNumbers('FROM edges');
+----
+17	[6, 7, 8, 10, 11, 12, 15, 16, 17]
+
+# Parallel edges and self-loops do not raise a core number.
+query II
+SELECT node, core FROM pgr_coreNumbers('SELECT * FROM (VALUES (1, 1, 2, 1.0, 3.0), (2, 1, 2, 1, 1), (3, 2, 2, 1, 1))
+  t(id, source, target, cost, reverse_cost)') ORDER BY node;
+----
+1	1
+2	1
+
+# Degenerate graphs, one statement each so that a crash names its graph: no rows, rows none of which
+# is usable, one self-loop, and STRICT.
+query I
+SELECT count(*) FROM pgr_coreNumbers('SELECT * FROM edges WHERE id < 0');
+----
+0
+
+query I
+SELECT count(*) FROM pgr_coreNumbers('SELECT id, source, target, -1 AS cost, -1 AS reverse_cost FROM edges');
+----
+0
+
+query III
+SELECT * FROM pgr_coreNumbers('SELECT 1 AS id, 5 AS source, 5 AS target, 1.0 AS cost');
+----
+1	5	0
+
+query I
+SELECT count(*) FROM pgr_coreNumbers(NULL::VARCHAR);
+----
+0

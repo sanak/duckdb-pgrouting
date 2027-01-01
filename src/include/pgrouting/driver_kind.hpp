@@ -74,7 +74,11 @@ enum class DriverKind : uint8_t {
 	MAX_CARDINALITY_MATCH,
 	CHINESE_POSTMAN,
 	CONTRACTION,
-	CONTRACTION_HIERARCHIES
+	CONTRACTION_HIERARCHIES,
+	CORE_NUMBERS,
+	MAKE_BICONNECTED_PLANAR,
+	MAX_WEIGHTED_MATCH,
+	PLANAR_FACES
 };
 
 // The upstream result struct a driver fills, and how its C entry numbers the rows. It decides
@@ -208,6 +212,10 @@ inline constexpr DriverInfo DRIVERS[] = {
     {DriverKind::CONTRACTION, "contraction", ResultShape::CONTRACTED, RequestCheck::CONTRACTION_CYCLES},
     {DriverKind::CONTRACTION_HIERARCHIES, "contraction_hierarchies", ResultShape::CONTRACTION_HIERARCHIES,
      RequestCheck::NONE},
+    {DriverKind::CORE_NUMBERS, "core_numbers", ResultShape::ID_VALUE, RequestCheck::NONE},
+    {DriverKind::MAKE_BICONNECTED_PLANAR, "make_biconnected_planar", ResultShape::ID_VALUE, RequestCheck::NONE},
+    {DriverKind::MAX_WEIGHTED_MATCH, "max_weighted_match", ResultShape::IDS, RequestCheck::NONE},
+    {DriverKind::PLANAR_FACES, "planar_faces", ResultShape::TRIPLES, RequestCheck::NONE},
 };
 
 inline constexpr std::size_t DRIVER_COUNT = sizeof(DRIVERS) / sizeof(DRIVERS[0]);
@@ -222,7 +230,7 @@ constexpr bool DriversInEnumeratorOrder() {
 }
 static_assert(DriversInEnumeratorOrder(), "DRIVERS must list every DriverKind once, in enumerator order");
 // Update to the last enumerator whenever one is added.
-static_assert(DRIVER_COUNT == static_cast<std::size_t>(DriverKind::CONTRACTION_HIERARCHIES) + 1,
+static_assert(DRIVER_COUNT == static_cast<std::size_t>(DriverKind::PLANAR_FACES) + 1,
               "DRIVERS must have a row for every DriverKind");
 
 inline const DriverInfo &InfoOf(DriverKind kind) {

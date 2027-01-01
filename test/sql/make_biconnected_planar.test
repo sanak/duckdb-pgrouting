@@ -1,0 +1,91 @@
+# name: test/sql/make_biconnected_planar.test
+# description: pgr_makeBiconnectedPlanar: star, sample graph, a graph that is not planar, degenerate graphs
+# group: [sql]
+
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+require pgr_duck
+
+statement ok
+CREATE TABLE edges (id BIGINT, source BIGINT, target BIGINT, cost DOUBLE, reverse_cost DOUBLE);
+
+statement ok
+INSERT INTO edges VALUES
+  (1,5,6,1,1),(2,6,10,-1,1),(3,10,15,-1,1),(4,6,7,1,1),(5,10,11,1,-1),(6,1,3,1,1),
+  (7,3,7,1,1),(8,7,11,1,1),(9,11,16,1,1),(10,7,8,1,1),(11,11,12,1,-1),(12,8,12,1,-1),
+  (13,12,17,1,-1),(14,8,9,1,1),(15,16,17,1,1),(16,15,16,1,1),(17,2,4,1,1),(18,13,14,1,1);
+
+query TT
+SELECT column_name, column_type FROM (DESCRIBE SELECT * FROM pgr_makeBiconnectedPlanar('FROM edges'));
+----
+seq	BIGINT
+start_vid	BIGINT
+end_vid	BIGINT
+
+# Upstream's star: three leaves around 1 become biconnected with two more edges.
+statement ok
+CREATE TABLE star AS SELECT * FROM (VALUES (1, 2, 1, 1.0), (2, 3, 1, 1), (3, 4, 1, 1)) t(id, source, target, cost);
+
+query II
+SELECT (SELECT count(*) FROM pgr_makeBiconnectedPlanar('FROM star')),
+       (SELECT count(DISTINCT component) FROM pgr_biconnectedComponents('FROM star'));
+----
+2	3
+
+query III
+SELECT * FROM pgr_makeBiconnectedPlanar('SELECT * FROM (VALUES (1, 1, 2, 1.0), (2, 2, 3, 1)) t(id, source, target, cost)');
+----
+1	1	3
+
+statement ok
+CREATE TABLE star_added AS SELECT * FROM pgr_makeBiconnectedPlanar('FROM star');
+
+query TI
+SELECT pgr_isPlanar('SELECT * FROM star UNION ALL SELECT 100 + seq, start_vid, end_vid, 1 FROM star_added'),
+       (SELECT count(DISTINCT component) FROM pgr_biconnectedComponents(
+          'SELECT * FROM star UNION ALL SELECT 100 + seq, start_vid, end_vid, 1 FROM star_added'));
+----
+true	1
+
+# The sample graph has three separate parts; each becomes biconnected on its own, and planar still.
+# Rows are sorted by start_vid, then end_vid, and start_vid is the smaller end.
+statement ok
+CREATE TABLE added AS SELECT * FROM pgr_makeBiconnectedPlanar('FROM edges');
+
+query TTI
+SELECT pgr_isPlanar('SELECT * FROM edges UNION ALL SELECT 100 + seq, start_vid, end_vid, 1, 1 FROM added'),
+       (SELECT bool_and(start_vid < end_vid) FROM added),
+       (SELECT count(DISTINCT component) FROM pgr_biconnectedComponents(
+          'SELECT id, source, target, 1 AS cost FROM edges UNION ALL SELECT 100 + seq, start_vid, end_vid, 1 FROM added'));
+----
+true	true	3
+
+statement ok
+CREATE TABLE k5 AS SELECT row_number() OVER (ORDER BY a, b) AS id, a AS source, b AS target, 1.0 AS cost
+FROM range(1, 6) x(a), range(1, 6) y(b) WHERE a < b;
+
+statement error
+SELECT * FROM pgr_makeBiconnectedPlanar('FROM k5');
+----
+Invalid Input Error: Graph is not planar
+
+# Degenerate graphs, one statement each so that a crash names its graph: no rows, rows none of which
+# is usable, one self-loop, and STRICT.
+query I
+SELECT count(*) FROM pgr_makeBiconnectedPlanar('SELECT * FROM edges WHERE id < 0');
+----
+0
+
+query I
+SELECT count(*) FROM pgr_makeBiconnectedPlanar('SELECT id, source, target, -1 AS cost, -1 AS reverse_cost FROM edges');
+----
+0
+
+query III
+SELECT * FROM pgr_makeBiconnectedPlanar('SELECT 1 AS id, 5 AS source, 5 AS target, 1.0 AS cost');
+----
+
+query I
+SELECT count(*) FROM pgr_makeBiconnectedPlanar(NULL::VARCHAR);
+----
+0

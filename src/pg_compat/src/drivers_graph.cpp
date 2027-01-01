@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 // Upstream's unified do_coloring (src/coloring/coloring_driver.cpp), whose rows are pairs: the
-// components, pgr_makeConnected and the colorings. Each case passes the Which value its C entry
-// (src/components/*.c, src/coloring/*.c) passes.
+// components, pgr_makeConnected, the colorings, pgr_coreNumbers and pgr_makeBiconnectedPlanar. Each
+// case passes the Which value its C entry (src/components/*.c, src/coloring/*.c,
+// src/metrics/coreNumbers.c, src/planar/makeBiconnectedPlanar.c) passes.
 
 #include "driver_groups.hpp"
 
@@ -60,6 +61,11 @@ EdgeCensus CountEdges(const DriverRequest &request) {
 	return census;
 }
 
+bool NoUsableEdge(const DriverRequest &request) {
+	const auto census = CountEdges(request);
+	return census.readable && census.rows > 0 && census.inserted == 0;
+}
+
 namespace {
 
 void RunColoring(const DriverRequest &request, bool directed, Which which, DriverCall &call) {
@@ -104,6 +110,14 @@ bool CallGraphDriver(const DriverRequest &request, const DriverArrays &, DriverC
 		return true;
 	case DriverKind::EDGE_COLORING:
 		RunColoring(request, false, EDGECOLORING, call);
+		return true;
+	case DriverKind::CORE_NUMBERS:
+		RunColoring(request, false, CORENUMBERS, call);
+		return true;
+	case DriverKind::MAKE_BICONNECTED_PLANAR:
+		if (!NoUsableEdge(request)) {
+			RunColoring(request, false, BICONNECTEDPLANAR, call);
+		}
 		return true;
 	default:
 		return false;

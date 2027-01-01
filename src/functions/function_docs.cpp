@@ -289,6 +289,21 @@ const FunctionDoc FUNCTION_DOCS[] = {
      "Whether an undirected graph can be drawn in the plane without crossing edges (the "
      "Boyer-Myrvold test); false for an empty edge set; one value, also callable as a scalar function.",
      "SELECT pgr_isPlanar('SELECT id, source, target, cost, reverse_cost FROM edges')"},
+    {"pgr_coreNumbers",
+     "The core number of each vertex of an undirected graph: the largest k for which the vertex belongs "
+     "to a part of the graph where everyone has at least k neighbours; self-loops and parallel edges "
+     "are ignored.",
+     "SELECT * FROM pgr_coreNumbers('SELECT id, source, target, cost, reverse_cost FROM edges')"},
+    {"pgr_makeBiconnectedPlanar",
+     "The pairs of vertices to join so that each connected part of a planar undirected graph stays in "
+     "one piece when any single vertex is removed, and the graph stays planar; which pairs can depend on "
+     "the order the edges are read in, and a graph that is not planar is an error.",
+     "SELECT * FROM pgr_makeBiconnectedPlanar('SELECT id, source, target, cost, reverse_cost FROM edges')"},
+    {"pgr_planarFaces",
+     "The faces of a drawing of a planar undirected graph, the outer one included: one row per edge and "
+     "the side of it that borders the face (1 left, 2 right). An edge with both costs usable counts as "
+     "two; the numbering depends on the order the edges are read in.",
+     "SELECT * FROM pgr_planarFaces('SELECT id, source, target, cost FROM edges WHERE id < 9')"},
     {"pgr_lineGraph",
      "The line graph of a graph: one vertex per edge, joined where one edge can follow another; "
      "reverse_cost marks a pair that joins both ways. Which way a two-way pair is written depends on "
@@ -369,6 +384,11 @@ const FunctionDoc FUNCTION_DOCS[] = {
      "A largest set of edges of an undirected graph no two of which share a vertex, as sorted edge ids; "
      "which edges are chosen can depend on the order the edges are read in, how many cannot.",
      "SELECT * FROM pgr_maxCardinalityMatch('SELECT id, source, target, cost, reverse_cost FROM edges')"},
+    {"pgr_maxWeightedMatch",
+     "The set of edges of an undirected graph with the greatest total cost among those in which no two "
+     "edges share a vertex, as sorted edge ids, the cost being the weight; when several sets tie, which "
+     "one is returned can depend on the order the edges are read in.",
+     "SELECT * FROM pgr_maxWeightedMatch('SELECT id, source, target, cost, reverse_cost FROM edges')"},
     {"pgr_chinesePostman",
      "A shortest closed walk of a directed graph that travels every edge with a positive cost at least "
      "once, one row per step; it starts at the first edge's source, so the walk depends on the order the "

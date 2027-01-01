@@ -3,8 +3,8 @@
 // Three of upstream's unified drivers: do_ordering (src/ordering/ordering_driver.cpp), whose rows are
 // ids, do_allpairs (src/allpairs/allpairs_driver.cpp) and do_metrics
 // (src/metrics/metrics_driver.cpp). Each case passes the Which value its C entry
-// (src/ordering/*.c, src/components/*.c, src/max_flow/*.c, src/allpairs/*.c, src/metrics/*.c)
-// passes.
+// (src/ordering/*.c, src/components/*.c, src/max_flow/*.c, src/allpairs/*.c, src/metrics/*.c,
+// src/planar/planarFaces.c) passes.
 
 #include "driver_groups.hpp"
 
@@ -66,6 +66,11 @@ bool CallUnifiedDriver(const DriverRequest &request, const DriverArrays &, Drive
 	case DriverKind::MAX_CARDINALITY_MATCH:
 		RunOrdering(request, false, MAXCARDINALITYMATCH, call);
 		return true;
+	case DriverKind::MAX_WEIGHTED_MATCH:
+		if (!NoUsableEdge(request)) {
+			RunOrdering(request, false, MAXWEIGHTMATCH, call);
+		}
+		return true;
 	case DriverKind::JOHNSON:
 		RunAllPairs(request, request.directed, JOHNSON, call);
 		return true;
@@ -74,6 +79,10 @@ bool CallUnifiedDriver(const DriverRequest &request, const DriverArrays &, Drive
 		return true;
 	case DriverKind::BETWEENNESS_CENTRALITY:
 		RunAllPairs(request, request.directed, BETWEENCENTRALITY, call);
+		return true;
+	case DriverKind::PLANAR_FACES:
+		// from_vid is the face, to_vid the edge and cost the side, 1 or 2.
+		RunAllPairs(request, false, PLANARFACES, call);
 		return true;
 	case DriverKind::BANDWIDTH: {
 		// The C entry (src/metrics/bandwidth.c) returns the value itself; here it becomes one row.

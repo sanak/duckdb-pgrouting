@@ -91,6 +91,13 @@ struct EdgeCensus {
 };
 EdgeCensus CountEdges(const DriverRequest &request);
 
+// Whether the edge query has rows but none enters the graph. pgr_makeBiconnectedPlanar
+// (src/planar/makeBiconnectedPlanar.cpp) and pgr_maxWeightedMatch
+// (src/max_flow/maxWeightedMatching.cpp) then take the address of the first element of an empty
+// vector, undefined behaviour; such a graph has nothing to add or match, so their drivers are not
+// called. An empty query is left to the driver, which reports it.
+bool NoUsableEdge(const DriverRequest &request);
+
 // A driver that returns one value rather than rows (pgr_bandwidth's, pgr_isPlanar's) hands it on as
 // the single row of ResultShape::IDS; the public overload names and types that column.
 inline int64_t *SingleIdRow(int64_t value) {
