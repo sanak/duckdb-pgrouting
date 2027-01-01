@@ -1,0 +1,114 @@
+# name: test/sql/hawick_unique_circuits.test
+# description: pgr_hawickUniqueCircuits: one circuit per vertex sequence, start vertices, options
+# group: [sql]
+
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+require pgr_duck
+
+statement ok
+CREATE TABLE edges (id BIGINT, source BIGINT, target BIGINT, cost DOUBLE, reverse_cost DOUBLE);
+
+statement ok
+INSERT INTO edges VALUES
+  (1,5,6,1,1),(2,6,10,-1,1),(3,10,15,-1,1),(4,6,7,1,1),(5,10,11,1,-1),(6,1,3,1,1),
+  (7,3,7,1,1),(8,7,11,1,1),(9,11,16,1,1),(10,7,8,1,1),(11,11,12,1,-1),(12,8,12,1,-1),
+  (13,12,17,1,-1),(14,8,9,1,1),(15,16,17,1,1),(16,15,16,1,1),(17,2,4,1,1),(18,13,14,1,1);
+
+query TT
+SELECT column_name, column_type FROM (DESCRIBE SELECT * FROM pgr_hawickUniqueCircuits('FROM edges'));
+----
+seq	INTEGER
+path_id	INTEGER
+depth	INTEGER
+start_vid	BIGINT
+end_vid	BIGINT
+pred	BIGINT
+node	BIGINT
+edge	BIGINT
+cost	DOUBLE
+agg_cost	DOUBLE
+
+# Upstream's example with parallel edges, a self-loop and a dead end, from vertex 1. Among circuits that
+# visit the same vertices in the same order, only the cheapest is kept.
+statement ok
+CREATE TABLE c_example AS SELECT * FROM (VALUES (1,1,2,1.0,1.0), (2,2,3,1,1), (3,1,3,1,1), (4,1,3,1.5,1.7),
+  (5,1,4,1,1), (6,1,5,1,-1), (7,1,1,1,-1)) t(id, source, target, cost, reverse_cost);
+
+query III
+SELECT 1, count(*), count(DISTINCT path_id) FROM pgr_hawickUniqueCircuits('FROM c_example', 1)
+UNION ALL SELECT 2, count(*), count(DISTINCT path_id) FROM pgr_hawickUniqueCircuits('FROM c_example', 1, self_loops := false)
+UNION ALL SELECT 3, count(*), count(DISTINCT path_id) FROM pgr_hawickUniqueCircuits('FROM c_example', 1, self_loops := false, u_turn_on_edge := false)
+UNION ALL SELECT 4, count(*), count(DISTINCT path_id) FROM pgr_hawickUniqueCircuits('FROM c_example', 1, self_loops := false, max_depth := 2)
+UNION ALL SELECT 5, count(*), count(DISTINCT path_id) FROM pgr_hawickUniqueCircuits('FROM c_example', 1, self_loops := false, min_depth := 3)
+ORDER BY 1;
+----
+1	19	6
+2	17	5
+3	17	5
+4	9	3
+5	8	2
+
+query I
+SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM c_example', 1) WHERE edge = 4;
+----
+0
+
+# Without a start vertex every circuit is listed. The second parameter has no name upstream; here it is
+# start_vid, and min_depth by name still means min_depth.
+query III
+SELECT (SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM edges')),
+       (SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM edges', start_vid := 10)),
+       (SELECT min(n) FROM (SELECT count(*) - 1 AS n FROM pgr_hawickUniqueCircuits('FROM edges', min_depth := 4)
+                            GROUP BY path_id));
+----
+94	46	4
+
+# Over the sample graph: a circuit through a requested vertex is listed once per requested vertex it
+# passes, starting there; 0 asks for every circuit, as upstream's wrapper reads it, and a vertex the
+# graph lacks has none. STRICT: a NULL anywhere gives no rows.
+query IIIIII
+SELECT (SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM edges', 10)),
+       (SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM edges', [10, 11])),
+       (SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM edges', 0)),
+       (SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM edges', 99)),
+       (SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM edges', NULL::BIGINT)),
+       (SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM edges', 10, min_depth := NULL));
+----
+46	101	94	0	0	0
+
+query III
+SELECT (SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM edges', NULL::BIGINT[])),
+       (SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM edges', 10, 1, 8, true, NULL::BOOLEAN)),
+       (SELECT count(*) FROM pgr_hawickUniqueCircuits(NULL::VARCHAR, 10));
+----
+0	0	0
+
+query T
+SELECT list(DISTINCT start_vid ORDER BY start_vid) FROM pgr_hawickUniqueCircuits('FROM edges', [10, 11]);
+----
+[10, 11]
+
+# A vertex of the graph that no circuit passes, and a graph without a circuit at all.
+query II
+SELECT (SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM c_example', 5)),
+       (SELECT count(*) FROM pgr_hawickUniqueCircuits('FROM c_example WHERE id = 6', 1));
+----
+0	0
+
+# The driver's own checks.
+statement error
+SELECT * FROM pgr_hawickUniqueCircuits('FROM edges', 10, min_depth := -1);
+----
+Invalid Input Error: Invalid value for 'min_depth'
+HINT: Must be positive
+
+statement error
+SELECT * FROM pgr_hawickUniqueCircuits('FROM edges', [10], max_depth := 0);
+----
+Invalid Input Error: Invalid value for 'max_depth'
+
+statement error
+SELECT * FROM pgr_hawickUniqueCircuits('FROM edges', 10, min_depth := 3, max_depth := 2);
+----
+Invalid Input Error: Invalid values for 'min_depth' < 'max_depth'

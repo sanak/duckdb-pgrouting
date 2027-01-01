@@ -185,6 +185,12 @@ unique_ptr<ParsedExpression> EmptyIdList() {
 	return Constant(Value::LIST(LogicalType::BIGINT, {}));
 }
 
+// The circuit functions' single start vertex, as upstream's wrappers read it: 0 is no vertex, which
+// asks for every circuit.
+unique_ptr<ParsedExpression> CircuitStarts(const Value &vid) {
+	return BigIntValue::Get(vid) == 0 ? EmptyIdList() : IdList(vid);
+}
+
 // START_VIDS / END_VIDS arrive as a Value the caller wrote as e.g. ARRAY[10, 17]; casting it
 // explicitly to LIST(BIGINT) means the exec function never has to deal with any other list child
 // type.
@@ -266,6 +272,7 @@ LogicalType TypeOf(duckdb_pgrouting::ArgKind kind) {
 	case ArgKind::END_VID:
 	case ArgKind::ROOT:
 	case ArgKind::ROOT_VID:
+	case ArgKind::CIRCUIT_VID:
 		return LogicalType::BIGINT;
 	case ArgKind::START_VIDS:
 	case ArgKind::END_VIDS:
@@ -286,6 +293,7 @@ LogicalType TypeOf(duckdb_pgrouting::OptionalType type) {
 	case duckdb_pgrouting::OptionalType::BOOLEAN:
 		return LogicalType::BOOLEAN;
 	case duckdb_pgrouting::OptionalType::BIGINT:
+	case duckdb_pgrouting::OptionalType::CIRCUIT_VID:
 		return LogicalType::BIGINT;
 	case duckdb_pgrouting::OptionalType::INTEGER:
 		return LogicalType::INTEGER;
@@ -375,10 +383,11 @@ void CheckColumnRefs(const ParsedExpression &expr, const vector<Identifier> &nam
 // once at load, they fail every test instead of only a call to the one overload.
 void CheckSpec(const duckdb_pgrouting::FunctionSpec &spec) {
 	for (const auto &param : spec.optionals) {
-		// A defaulted array fills an id-list slot of the input row; every other parameter a request
-		// parameter.
-		const bool known = IsListType(param.type) ? IsIdListSlot(param.request_field)
-		                                          : IsRequestParameter(param.request_field);
+		// A defaulted array or circuit start fills an id-list slot of the input row; every other
+		// parameter a request parameter.
+		const bool fills_slot = IsListType(param.type) || param.type == duckdb_pgrouting::OptionalType::CIRCUIT_VID;
+		const bool known = fills_slot ? IsIdListSlot(param.request_field)
+		                              : IsRequestParameter(param.request_field);
 		if (!known) {
 			throw InternalException("pgrouting: %s's parameter %s sets unknown request field %s", spec.upstream_name,
 			                        param.name, param.request_field);
@@ -483,12 +492,16 @@ unique_ptr<TableRef> SpecBindReplace(ClientContext &context, TableFunctionBindIn
 	request.algorithm = spec.flags.algorithm;
 	// The defaulted arrays (and a fixed methods list) become id-list columns of the input row below.
 	vector<unique_ptr<ParsedExpression>> id_list_exprs;
+	// 'starts' is always a column of that row, so a defaulted circuit start replaces its expression.
+	unique_ptr<ParsedExpression> circuit_starts;
 	if (!null_input) {
 		for (idx_t i = 0; i < spec.optionals.size(); i++) {
 			const auto &param = spec.optionals[i];
 			// CheckSpec established at load that request_field names a request parameter, or an
-			// id-list slot for a defaulted array.
-			if (IsListType(param.type)) {
+			// id-list slot for a defaulted array or circuit start.
+			if (param.type == duckdb_pgrouting::OptionalType::CIRCUIT_VID) {
+				circuit_starts = CircuitStarts(ResolveOptional(spec, input, i));
+			} else if (IsListType(param.type)) {
 				id_list_exprs.push_back(Named(IdListCast(ResolveOptional(spec, input, i)), param.request_field));
 			} else {
 				SetRequestParameter(request, param.request_field, ResolveOptional(spec, input, i));
@@ -527,7 +540,8 @@ unique_ptr<TableRef> SpecBindReplace(ClientContext &context, TableFunctionBindIn
 
 	unique_ptr<ParsedExpression> edges_expr = Named(ConstantExpression::Null(), "edges");
 	unique_ptr<ParsedExpression> combinations_expr = Named(ConstantExpression::Null(), "combinations");
-	unique_ptr<ParsedExpression> starts_expr = Named(EmptyIdList(), "starts");
+	unique_ptr<ParsedExpression> starts_expr =
+	    Named(circuit_starts ? std::move(circuit_starts) : EmptyIdList(), "starts");
 	unique_ptr<ParsedExpression> ends_expr = Named(EmptyIdList(), "ends");
 	unique_ptr<ParsedExpression> roots_expr =
 	    Named(spec.flags.root_zero ? IdList(Value::BIGINT(0)) : EmptyIdList(), "roots");
@@ -613,6 +627,9 @@ unique_ptr<TableRef> SpecBindReplace(ClientContext &context, TableFunctionBindIn
 				break;
 			case duckdb_pgrouting::ArgKind::ROOT_VID:
 				SetRequestParameter(request, "root", input.inputs[i]);
+				break;
+			case duckdb_pgrouting::ArgKind::CIRCUIT_VID:
+				starts_expr = Named(CircuitStarts(input.inputs[i]), "starts");
 				break;
 			}
 		}

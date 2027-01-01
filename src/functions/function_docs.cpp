@@ -320,11 +320,17 @@ const FunctionDoc FUNCTION_DOCS[] = {
      "SELECT * FROM pgr_stoerWagner('SELECT id, source, target, cost, reverse_cost FROM edges WHERE id "
      "< 17')"},
     {"pgr_hawickCircuits",
-     "Every elementary circuit of a directed graph, self-loops included, one row per step with a "
-     "closing row back at the start; where each circuit starts, and so the numbering, depends on the "
-     "order the edges are read in, and the number of circuits can grow very fast with the graph.",
+     "Every elementary circuit of a directed graph, self-loops included, parallel edges each giving a "
+     "circuit of their own; a start vertex or a list of them keeps the circuits that pass one, listed "
+     "from there. One row per step, each circuit opening with a row of edge -1; the numbering depends on "
+     "the order the edges are read in, and the number of circuits can grow very fast with the graph.",
      "SELECT * FROM pgr_hawickCircuits('SELECT id, source, target, cost, reverse_cost FROM edges WHERE "
-     "id < 5')"},
+     "id < 5', 6)"},
+    {"pgr_hawickUniqueCircuits",
+     "The elementary circuits of a directed graph as pgr_hawickCircuits lists them, but with only the "
+     "cheapest circuit of each sequence of vertices when parallel edges offer several.",
+     "SELECT * FROM pgr_hawickUniqueCircuits('SELECT id, source, target, cost, reverse_cost FROM edges "
+     "WHERE id < 5', 6)"},
     {"pgr_maxFlow",
      "The value of a maximum flow from one or many sources to one or many sinks (push-relabel); one "
      "value, also callable as a scalar function.",

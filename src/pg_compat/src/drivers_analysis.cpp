@@ -55,6 +55,10 @@ bool CallAnalysisDriver(const DriverRequest &request, const DriverArrays &arrays
 		// driver polls for cancellation only before it starts.
 		RunShortestPath(request, arrays, HAWICKCIRCUITS, call);
 		return true;
+	case DriverKind::HAWICK_UNIQUE_CIRCUITS:
+		// The same enumeration; only the cheapest circuit of each vertex sequence is kept.
+		RunShortestPath(request, arrays, HAWICKUNIQUECIRCUITS, call);
+		return true;
 	default:
 		return false;
 	}

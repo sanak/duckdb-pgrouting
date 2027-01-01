@@ -33,13 +33,15 @@ enum class ArgKind : uint8_t {
 	RESTRICTIONS_SQL, // VARCHAR, the turn restrictions query (cost, path)
 	MATRIX_SQL,       // VARCHAR, pgr_TSP's cost-matrix query (start_vid, end_vid, agg_cost)
 	COORDINATES_SQL,  // VARCHAR, pgr_TSPeuclidean's coordinates query (id, x, y)
-	ROOT_VID          // BIGINT, a single root vertex passed as the request's root
+	ROOT_VID,         // BIGINT, a single root vertex passed as the request's root
+	CIRCUIT_VID       // BIGINT, one start vertex of the circuit functions; 0 asks for every circuit
 };
 
 // INTEGER_LIST and BIGINT_LIST are upstream's INTEGER[] and BIGINT[] defaults. Their value is not a
 // request parameter: it travels in the input row, in the id-list slot the parameter's
-// request_field names (input_slots.cpp), cast to BIGINT[].
-enum class OptionalType : uint8_t { BOOLEAN, BIGINT, INTEGER, DOUBLE, INTEGER_LIST, BIGINT_LIST };
+// request_field names (input_slots.cpp), cast to BIGINT[]. CIRCUIT_VID is a BIGINT that fills such a slot
+// too, as ArgKind::CIRCUIT_VID does.
+enum class OptionalType : uint8_t { BOOLEAN, BIGINT, INTEGER, DOUBLE, INTEGER_LIST, BIGINT_LIST, CIRCUIT_VID };
 
 // A parameter upstream declares with a DEFAULT. PostgreSQL accepts any leading run of these
 // positionally as well as by name; DuckDB never matches a named parameter positionally, so a spec
@@ -80,6 +82,13 @@ constexpr OptionalParam END_ID {"end_id", OptionalType::BIGINT, "0", "end_id"};
 constexpr OptionalParam CONTRACTION_METHODS {"methods", OptionalType::INTEGER_LIST, "[1, 2]", "methods"};
 constexpr OptionalParam CYCLES {"cycles", OptionalType::INTEGER, "1", "cycles"};
 constexpr OptionalParam FORBIDDEN {"forbidden", OptionalType::BIGINT_LIST, "[]", "forbidden"};
+
+// The circuit functions' parameters (sql/circuits/*.sql). Theirs is a lower-case u_turn_on_edge.
+constexpr OptionalParam MIN_DEPTH {"min_depth", OptionalType::BIGINT, "1", "min_depth"};
+constexpr OptionalParam SELF_LOOPS {"self_loops", OptionalType::BOOLEAN, "true", "self_loops"};
+constexpr OptionalParam CIRCUIT_U_TURN {"u_turn_on_edge", OptionalType::BOOLEAN, "true", "u_turn_on_edge"};
+// Upstream leaves this defaulted parameter unnamed; DuckDB needs a name for it.
+constexpr OptionalParam CIRCUIT_START {"start_vid", OptionalType::CIRCUIT_VID, "0", "starts"};
 
 // Where an overload's driving side comes from. NONE: the overload has none.
 // ARGUMENT: the CHAR signatures of the withPoints family take it as a required argument.
