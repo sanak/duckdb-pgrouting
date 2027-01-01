@@ -43,5 +43,5 @@ CREATE TABLE restrictions AS
 query T
 SELECT pgr_version();
 ----
-4.0.3
+4.1.0
 

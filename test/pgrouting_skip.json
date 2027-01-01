@@ -31,6 +31,21 @@
   "circuits/hawickCircuits.pg": {
     "q1": {
       "reason": "where each circuit starts, and so the numbering and rotation of every circuit, depends on the order the edges are read in, and upstream's transcript was made from the sample table's physical order after sampledata.pg's UPDATE; test/sql/hawick_circuits.test asserts the order-free facts (94 rows, 20 circuits, total cost 74, the circuit lengths) in two orders"
+    },
+    "q2": {
+      "reason": "the order of the circuits, and so their numbering, depends on the order the edges are read in, which upstream's transcript takes from the sample table's physical order; test/sql/hawick_circuits.test asserts the order-free facts (46 rows, where the circuits start)"
+    },
+    "q3": {
+      "reason": "the order of the circuits, and so their numbering, depends on the order the edges are read in, which upstream's transcript takes from the sample table's physical order; test/sql/hawick_circuits.test asserts the order-free facts (101 rows, where the circuits start)"
+    },
+    "q5": {
+      "reason": "reads c_example, which block q4 creates and fills; the generator runs only blocks that return a result set (test/sql/hawick_circuits.test runs the same query over the same edges)"
+    },
+    "q6": {
+      "reason": "reads c_example, which block q4 creates and fills; the generator runs only blocks that return a result set (test/sql/hawick_circuits.test runs the same query over the same edges)"
+    },
+    "q7": {
+      "reason": "reads c_example, which block q4 creates and fills; the generator runs only blocks that return a result set (test/sql/hawick_circuits.test runs the same query over the same edges)"
     }
   },
   "coloring/bipartite.pg": {
