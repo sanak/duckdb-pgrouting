@@ -102,10 +102,7 @@ the following checklist, in order. Every step either passes or tells you exactly
    retyped. Adapt the overload tables (`src/functions/*_specs.cpp`) for new, changed or
    removed overloads. For a new upstream function whose name collides with a DuckDB name, or which
    does not apply to DuckDB, add it to `test/pgrouting_not_ported.json` with a reason. Never rename
-   a function to dodge a collision. If upstream's `include/cpp_common/path.hpp` now initializes
-   `m_tot_cost` in its only_cost `Path` constructor, switch `pgr_dijkstraNearCost` back to
-   `only_cost = true` with plain `Projection::COST` (see the `Projection::COST_OF_PATH`
-   comment in `src/functions/function_spec.hpp`). Diff `src/exec/withpoints_keys.cpp` against the
+   a function to dodge a collision. Diff `src/exec/withpoints_keys.cpp` against the
    anonymous-namespace `get_new_queries` in
    `third_party/pgrouting/src/dijkstra/shortestPath_driver.cpp` and copy any change verbatim: those
    strings are the keys the driver looks the pgr_withPoints inputs up by. A drift shows up as every

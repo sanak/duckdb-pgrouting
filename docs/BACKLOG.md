@@ -29,13 +29,6 @@ decision rather than an oversight.
   that is 268 process starts; each call now has a 120-second timeout. Acceptable for a tool that
   only runs at regeneration time, not in any inner loop a developer waits on repeatedly. Measured
   with all fifteen MVP functions implemented: 9.53 s for the whole argument-free run.
-- **`pgr_dijkstraNearCost` runs pgRouting's driver in path mode (`only_cost = false`) and keeps each
-  path's closing row (`edge = -1`)**, because the pinned release's only_cost `Path` constructor in
-  `include/cpp_common/path.hpp` leaves `m_tot_cost` uninitialized, which `post_process` then sorts
-  and truncates by. Fixed upstream on `develop` by commit `b27576bd58`. Cost: `pgr_dijkstraNearCost`
-  materializes full paths instead of just their costs. Revert (switch the NearCost overloads back
-  to `only_cost = true` and `Projection::COST`) once the pinned release initializes
-  `m_tot_cost`; see the `Projection::COST_OF_PATH` comment in `src/functions/function_spec.hpp`.
 - **A defaulted parameter given both positionally and by name silently prefers the positional
   value.** For example `pgr_dijkstraNearCost(edges_sql, 6, [10, 11, 1], true, 2, cap := 1)` returns
   the same rows as `cap := 2` (the positional value), not `cap := 1` (the named one); PostgreSQL

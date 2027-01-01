@@ -245,7 +245,6 @@ vector<unique_ptr<ParsedExpression>> ProjectionList(const duckdb_pgrouting::Func
 		return column_refs(names);
 	}
 	case duckdb_pgrouting::Projection::COST:
-	case duckdb_pgrouting::Projection::COST_OF_PATH:
 	case duckdb_pgrouting::Projection::COST_SORTED:
 		return column_refs({"start_vid", "end_vid", "agg_cost"});
 	case duckdb_pgrouting::Projection::EDGE_COST:
@@ -409,7 +408,6 @@ void CheckSpec(const duckdb_pgrouting::FunctionSpec &spec) {
 	case duckdb_pgrouting::Projection::ALL:
 		break;
 	case duckdb_pgrouting::Projection::COST:
-	case duckdb_pgrouting::Projection::COST_OF_PATH:
 	case duckdb_pgrouting::Projection::COST_SORTED:
 		if (shape != duckdb_pgrouting::ResultShape::PATH) {
 			throw InternalException("pgrouting: %s projects path columns out of a driver that returns no paths",
@@ -683,14 +681,6 @@ unique_ptr<TableRef> SpecBindReplace(ClientContext &context, TableFunctionBindIn
 	auto outer = make_uniq<SelectNode>();
 	outer->select_list = ProjectionList(spec);
 	outer->from_table = std::move(fref);
-	if (spec.flags.projection == duckdb_pgrouting::Projection::COST_OF_PATH) {
-		// The driver ran in path mode (see the COST_OF_PATH comment in function_spec.hpp); keep
-		// only each path's closing row, identified the same way pgRouting's own SQL does: edge =
-		// -1.
-		outer->where_clause = make_uniq<ComparisonExpression>(
-		    ExpressionType::COMPARE_EQUAL, make_uniq<ColumnRefExpression>(Identifier("edge")),
-		    Constant(Value::BIGINT(-1)));
-	}
 	if (spec.flags.projection == duckdb_pgrouting::Projection::COST_SORTED) {
 		auto order = make_uniq<OrderModifier>();
 		for (const char *column : {"start_vid", "end_vid"}) {

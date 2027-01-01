@@ -101,15 +101,6 @@ enum class DrivingSideSource : uint8_t { NONE, ARGUMENT, FROM_DIRECTED };
 enum class Projection : uint8_t {
 	ALL,
 	COST, // start_vid, end_vid, agg_cost
-	// start_vid, end_vid, agg_cost of each path's closing row (edge = -1); the driver runs in
-	// path mode. Works around the pinned pgRouting v4.0.3's only_cost Path constructor
-	// (third_party/pgrouting/include/cpp_common/path.hpp), which leaves m_tot_cost
-	// uninitialized; when n_goals (cap) is set, post_process's stable_sort/truncate by
-	// tot_cost() then reads that garbage, so a NearCost overload run in only_cost mode can
-	// return the wrong nearest destination. Upstream fixed this in commit b27576bd58 (not in
-	// any released version yet): once the pinned release contains that fix, the NearCost
-	// overloads can go back to only_cost = true with plain COST.
-	COST_OF_PATH,
 	// COST, ORDER BY start_vid, end_vid: pgr_aStarCost's wrapper sorts (sql/astar/astarCost.sql).
 	COST_SORTED,
 	// edge, cost of the MST shape: pgr_kruskal and pgr_prim (sql/spanningTree/kruskal.sql, prim.sql).

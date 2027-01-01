@@ -1,5 +1,5 @@
 # name: test/sql/dijkstra_near.test
-# description: pgr_dijkstraNear, pgr_dijkstraNearCost: shape, upstream answer, COST_OF_PATH
+# description: pgr_dijkstraNear, pgr_dijkstraNearCost: shape, upstream answer, nearest by cost
 # group: [sql]
 
 # SPDX-License-Identifier: GPL-2.0-or-later
@@ -37,26 +37,27 @@ SELECT * FROM pgr_dijkstraNearCost('SELECT id, source, target, cost, reverse_cos
 ----
 6	11	2
 
-# Regression guard for the COST_OF_PATH workaround; see the root-cause comment on that enumerator
-# in src/functions/function_spec.hpp (an uninitialized m_tot_cost in the pinned release's
-# only_cost Path constructor). The real guard against a regression here is the generated
-# test/sql/pgrouting/dijkstra/dijkstraNearCost.test q41, whose expected rows are order-sensitive;
-# the hand-written blocks below only exercise the shape, since they cannot deterministically
-# reproduce undefined behaviour. 11 is the correct nearest of 10, 11, 1 to 16 (cost 1, via edge 9).
+# The nearest is chosen by cost, not by id: 3 is nearer to 1 than 2 is. So it is the other way round,
+# many to one, where the driver searches the reversed graph.
+query IIR
+SELECT * FROM pgr_dijkstraNearCost('SELECT * FROM (VALUES (1, 1, 2, 9.0, 9.0), (2, 1, 3, 1, 1))
+  t(id, source, target, cost, reverse_cost)', 1, [2, 3], cap := 1)
+UNION ALL SELECT * FROM pgr_dijkstraNearCost('SELECT * FROM (VALUES (1, 1, 2, 9.0, 9.0), (2, 1, 3, 1, 1))
+  t(id, source, target, cost, reverse_cost)', [2, 3], 1, cap := 1);
+----
+1	3	1
+3	1	1
+
+# 11 is the nearest of 10, 11, 1 to 16 (cost 1, via edge 9).
 query IIR
 SELECT * FROM pgr_dijkstraNearCost('SELECT id, source, target, cost, reverse_cost FROM edges', [10, 11, 1], [15, 16]);
 ----
 11	16	1
 
-# Same regression through the combinations form, using dijkstraNearCost.pg's own q41
-# combinations SQL but with the default global (true) rather than q41's global => false. `11 16
-# 1` is one of three cost-1 answers here — (11,16), (15,10), (16,11) — and is deterministic:
-# pgRouting's post_process (third_party/pgrouting/src/dijkstra/shortestPath_driver.cpp) sorts by
-# end_id, then stably by start_id, then stably by tot_cost, so the final order is primarily by
-# tot_cost with ties broken by start_id, then end_id — among equal costs the lowest start_id
-# wins. With global => false (q41 itself, no truncation), an only_cost build reading the
-# uninitialized tot_cost instead sorted the wrong row first, which is what motivated the
-# COST_OF_PATH workaround.
+# The combinations form, with dijkstraNearCost.pg's own q41 combinations SQL but the default global
+# (true). `11 16 1` is one of three cost-1 answers here - (11,16), (15,10), (16,11) - and is
+# deterministic: pgRouting's post_process (third_party/pgrouting/src/dijkstra/shortestPath_driver.cpp)
+# sorts by tot_cost with ties broken by start_id, then end_id.
 query IIR
 SELECT * FROM pgr_dijkstraNearCost('SELECT id, source, target, cost, reverse_cost FROM edges',
   'SELECT unnest(ARRAY[10, 11, 1]) as source, target
@@ -68,8 +69,7 @@ SELECT * FROM pgr_dijkstraNearCost('SELECT id, source, target, cost, reverse_cos
 11	16	1
 
 # pgr_dijkstraNearCost agrees with pgr_dijkstraNear's closing rows (edge = -1) for that same
-# combinations call with global := false, checked both ways round. Both sides run the identical
-# driver call, so this checks the COST_OF_PATH projection and the edge = -1 filter only.
+# combinations call with global := false, checked both ways round.
 query I
 SELECT count(*) FROM (
   (SELECT start_vid, end_vid, agg_cost FROM pgr_dijkstraNear('SELECT id, source, target, cost, reverse_cost FROM edges',

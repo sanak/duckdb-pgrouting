@@ -64,19 +64,14 @@ const duckdb::vector<FunctionSpec> DIJKSTRA_SPECS = {
      Flags(false, true, true, Projection::ALL)},
     // pgr_dijkstraNearCost: as pgr_dijkstraNear, and its one-to-many and many-to-one bodies pass
     // a constant global = true (dijkstraNearCost.sql), not false, unlike pgr_dijkstraNear.
-    // Upstream passes only_cost = true here; this extension deliberately passes false and
-    // projects Projection::COST_OF_PATH instead, because the pinned pgRouting v4.0.3's
-    // only_cost Path constructor leaves m_tot_cost uninitialized, and post_process's cap-driven
-    // sort/truncate by tot_cost() then picks the wrong nearest destination (see Projection's
-    // COST_OF_PATH comment in function_spec.hpp).
     {"pgr_dijkstraNearCost", {ArgKind::EDGES_SQL, ArgKind::START_VID, ArgKind::END_VIDS}, {DIRECTED, CAP},
-     Flags(false, true, true, Projection::COST_OF_PATH)},
+     Flags(true, true, true, Projection::COST)},
     {"pgr_dijkstraNearCost", {ArgKind::EDGES_SQL, ArgKind::START_VIDS, ArgKind::END_VID}, {DIRECTED, CAP},
-     Flags(false, false, true, Projection::COST_OF_PATH)},
+     Flags(true, false, true, Projection::COST)},
     {"pgr_dijkstraNearCost", {ArgKind::EDGES_SQL, ArgKind::START_VIDS, ArgKind::END_VIDS},
-     {DIRECTED, CAP, GLOBAL}, Flags(false, true, true, Projection::COST_OF_PATH)},
+     {DIRECTED, CAP, GLOBAL}, Flags(true, true, true, Projection::COST)},
     {"pgr_dijkstraNearCost", {ArgKind::EDGES_SQL, ArgKind::COMBINATIONS_SQL}, {DIRECTED, CAP, GLOBAL},
-     Flags(false, true, true, Projection::COST_OF_PATH)},
+     Flags(true, true, true, Projection::COST)},
 
     {"pgr_dijkstraVia", {ArgKind::EDGES_SQL, ArgKind::VIA}, {DIRECTED, VIA_STRICT, VIA_U_TURN_ON_EDGE},
      FamilyFlags(DriverKind::DIJKSTRA_VIA, false, Projection::ALL)},
