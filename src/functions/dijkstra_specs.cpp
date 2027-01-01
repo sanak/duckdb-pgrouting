@@ -65,7 +65,7 @@ const duckdb::vector<FunctionSpec> DIJKSTRA_SPECS = {
     // pgr_dijkstraNearCost: as pgr_dijkstraNear, and its one-to-many and many-to-one bodies pass
     // a constant global = true (dijkstraNearCost.sql), not false, unlike pgr_dijkstraNear.
     // Upstream passes only_cost = true here; this extension deliberately passes false and
-    // projects Projection::COST_OF_PATH instead, because the pinned pgRouting v4.0.2's
+    // projects Projection::COST_OF_PATH instead, because the pinned pgRouting v4.0.3's
     // only_cost Path constructor leaves m_tot_cost uninitialized, and post_process's cap-driven
     // sort/truncate by tot_cost() then picks the wrong nearest destination (see Projection's
     // COST_OF_PATH comment in function_spec.hpp).

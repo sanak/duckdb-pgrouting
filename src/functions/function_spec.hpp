@@ -93,7 +93,7 @@ enum class Projection : uint8_t {
 	ALL,
 	COST, // start_vid, end_vid, agg_cost
 	// start_vid, end_vid, agg_cost of each path's closing row (edge = -1); the driver runs in
-	// path mode. Works around the pinned pgRouting v4.0.2's only_cost Path constructor
+	// path mode. Works around the pinned pgRouting v4.0.3's only_cost Path constructor
 	// (third_party/pgrouting/include/cpp_common/path.hpp), which leaves m_tot_cost
 	// uninitialized; when n_goals (cap) is set, post_process's stable_sort/truncate by
 	// tot_cost() then reads that garbage, so a NearCost overload run in only_cost mode can

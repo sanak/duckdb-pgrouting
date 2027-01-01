@@ -14,8 +14,8 @@ CREATE TABLE asym AS SELECT * FROM (VALUES
   (3, 3, 4, 5.0, -1.0, 2.0, 0.0, 3.0, 0.0), (4, 3, 4, 3.0, -1.0, 2.0, 0.0, 3.0, 0.0))
   t(id, source, target, cost, reverse_cost, x1, y1, x2, y2);
 
-# Undirected: an edge is used once, at its lower usable cost (pgRouting before 4.0.3 returned
-# every node and edge twice).
+# Undirected: an edge is used once, at its lower usable cost (pgRouting before 4.0.3 returned an
+# edge whose two costs differ, and its node, twice).
 
 query IIRR
 SELECT node, edge, cost, agg_cost
